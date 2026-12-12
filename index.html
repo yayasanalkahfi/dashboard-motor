@@ -224,8 +224,10 @@ function initFirebase(){
   auth.onAuthStateChanged(user=>{
    const isAdmin=!!user&&user.uid===ADMIN_UID;
    editMode=isAdmin;
-   const btn=document.getElementById("editBtn");
-   btn.className=isAdmin?"btn btn-teal":"btn btn-dark";
+   const btn = document.getElementById('editBtn');
+if (btn) {
+  btn.className = 'btn btn-dark';
+}
    btn.textContent=isAdmin?"↪ Keluar Admin":"🔐 Masuk Admin";
    document.getElementById("modeBanner").classList.toggle("show",isAdmin);
    if(user&&!isAdmin)setCloudStatus("Akun ini bukan admin dashboard. Hak edit ditolak.","error");
