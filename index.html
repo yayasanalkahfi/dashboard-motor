@@ -1,1368 +1,589 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10283f">
-<title>Dashboard Kebutuhan Motor Baksos 2027</title>
-
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<style>
-:root{
- --navy:#10283f;--navy2:#174b61;--teal:#1c9b91;
- --mint:#dff5ef;--sky:#e8f2ff;--orange:#f39a52;
- --paper:#f5f8fb;--ink:#203247;--muted:#718196;
- --line:#e5ebf1;--white:#fff;--red:#df6c66;
- --shadow:0 14px 38px rgba(22,49,75,.08)
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);font-family:'DM Sans',sans-serif;color:var(--ink)}
-button,input,select{font:inherit}
-.shell{max-width:1440px;margin:auto;padding:26px 34px 60px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
-.brand{display:flex;align-items:center;gap:12px}
-.brandmark{width:45px;height:45px;border-radius:15px;background:linear-gradient(135deg,var(--teal),#53c6b1);display:grid;place-items:center;color:white;font-size:23px}
-.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.8px;font-weight:800}
-.brand strong{font:800 16px Manrope;color:var(--navy)}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:0;border-radius:11px;padding:10px 14px;font-weight:700;font-size:12px;cursor:pointer;transition:.2s}
-.btn:hover{transform:translateY(-1px);filter:brightness(.97)}
-.btn-dark{background:var(--navy);color:white}
-.btn-soft{background:white;color:var(--navy);border:1px solid var(--line)}
-.btn-teal{background:var(--teal);color:white}
-.btn-red{background:#fff0ef;color:#c4514b;border:1px solid #f5d6d3}
-.btn-small{padding:6px 9px;font-size:10px}
-.hero{background:linear-gradient(115deg,#10283f,#174b61 62%,#168f88);border-radius:27px;padding:34px 38px;color:white;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:220px;box-shadow:var(--shadow)}
-.hero-copy{position:relative;z-index:2;max-width:630px}
-.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#8ce0d2;font-weight:800}
-.hero h1{font:800 clamp(28px,4vw,43px)/1.12 Manrope;margin:13px 0 12px;letter-spacing:-1.5px}
-.hero p{margin:0;color:#d1e2e9;font-size:14px;line-height:1.7;max-width:550px}
-.hero-art{font-size:112px;filter:drop-shadow(0 15px 12px #071b2a55);margin-right:5%;transform:rotate(-8deg)}
-.hero-tag{display:inline-flex;margin-top:19px;background:#ffffff18;border:1px solid #ffffff30;border-radius:99px;padding:8px 12px;font-size:11px;font-weight:700}
-.cloud-status{display:flex;align-items:center;gap:8px;margin:12px 0;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--muted);font-size:11px;font-weight:700}
-.cloud-dot{width:8px;height:8px;border-radius:50%;background:#d6a04b;flex:none}
-.cloud-status.online .cloud-dot{background:var(--teal)}
-.cloud-status.error .cloud-dot{background:var(--red)}
-.mode{display:none;background:#fff4e8;color:#a65d22;border:1px solid #f3d3b2;padding:11px 14px;border-radius:10px;font-size:11px;font-weight:800;margin:12px 0}
-.mode.show{display:block}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:20px 0}
-.stat{background:white;border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:0 5px 18px #173d5608}
-.stat-icon{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;font-size:19px;background:var(--sky)}
-.stat label{color:var(--muted);font-size:11px;font-weight:700;display:block;margin-top:13px}
-.stat strong{font:800 29px Manrope;color:var(--navy);display:block;margin-top:3px}
-.stat small{font-size:10px;color:var(--muted)}
-.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 2px 13px}
-.section-head h2{font:800 18px Manrope;color:var(--navy);margin:0}
-.section-head p{font-size:11px;color:var(--muted);margin:5px 0 0}
-.overview{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}
-.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 5px 18px #173d5608}
-.panel-title{font:800 13px Manrope;color:var(--navy);margin-bottom:17px}
-.barrow{display:grid;grid-template-columns:90px 1fr 48px;align-items:center;gap:10px;margin:15px 0}
-.barrow span,.barrow b{font-size:11px;font-weight:700}
-.bartrack{height:11px;border-radius:20px;background:#edf2f6;overflow:hidden}
-.barfill{height:100%;border-radius:20px;background:linear-gradient(90deg,#168e88,#61cdb8)}
-.donut-wrap{display:flex;align-items:center;gap:23px}
-.donut{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative;background:conic-gradient(var(--teal) 0 54%,var(--orange) 54% 100%)}
-.donut:after{content:"";width:88px;height:88px;background:white;border-radius:50%;position:absolute}
-.donut-center{z-index:1;text-align:center}
-.donut-center strong{font:800 25px Manrope;color:var(--navy);display:block}
-.donut-center small{font-size:9px;color:var(--muted)}
-.donut-legend{display:grid;gap:12px;font-size:11px;color:var(--muted)}
-.donut-legend b{display:block;color:var(--navy);font-size:15px;margin-top:2px}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0 12px}
-.tab{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 14px;color:#66788c;font-size:11px;font-weight:800;cursor:pointer}
-.tab.active{background:var(--navy);border-color:var(--navy);color:white}
-.table-panel{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
-.table-toolbar{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
-.table-toolbar strong{font:800 13px Manrope;color:var(--navy)}
-.table-toolbar small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.toolbar-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.search{border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:200px;font-size:11px;outline:none}
-.table-scroll{overflow:auto;max-height:510px}
-table{border-collapse:collapse;width:100%;min-width:850px}
-th{background:#f7f9fb;color:#718196;text-transform:uppercase;letter-spacing:.7px;font-size:9px;text-align:left;padding:13px 12px;position:sticky;top:0;z-index:1;white-space:nowrap}
-td{padding:10px 12px;border-top:1px solid #eef2f5;font-size:11px;color:#40536a;vertical-align:middle}
-tr:hover td{background:#fbfdff}
-.plate{font-weight:800;color:var(--navy)}
-.editfield,.editselect{border:1px solid #b8d9d5;background:#f3fffc;border-radius:6px;padding:7px;width:100%;min-width:85px;color:var(--navy);font-size:11px;outline:none}
-.editfield:focus,.editselect:focus{border-color:var(--teal);box-shadow:0 0 0 2px #1c9b9120}
-.share-note{font-size:9px;color:#b56a2e;font-weight:700;margin-top:4px}
-.pill{display:inline-flex;padding:5px 8px;border-radius:20px;background:var(--mint);color:#168176;font-weight:800;font-size:9px;white-space:nowrap}
-.pill.orange{background:#fff0e3;color:#b96c2c}
-.pill.blue{background:#eaf2ff;color:#376eb2}
-.empty{text-align:center;padding:30px;color:var(--muted)}
-.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
-.note{background:#fff9f1;border:1px solid #f8e8d4;border-radius:15px;padding:14px;font-size:11px;line-height:1.6;color:#795b3e}
-.note b{display:block;color:#a65f25;margin-bottom:4px}
-.rental-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 18px}
-.rental-card{border:1px solid var(--line);border-radius:17px;background:#fff;padding:16px;position:relative;overflow:hidden}
-.rental-card h3{font:800 12px Manrope;margin:0;color:var(--navy)}
-.rental-number{font:800 28px Manrope;color:var(--navy);margin:10px 0 2px}
-.rental-number small{font:700 10px 'DM Sans';color:var(--muted)}
-.rental-sub,.rental-names{font-size:10px;color:var(--muted);line-height:1.6}
-.rental-meter{height:6px;border-radius:20px;background:#edf2f6;margin:10px 0;overflow:hidden}
-.rental-meter span{height:100%;display:block;background:var(--teal)}
-.rental-callout{background:#fff8ef;border:1px solid #f5dfc8;border-radius:16px;padding:15px;margin-top:14px;color:#805b3b;font-size:11px;line-height:1.6}
-.footer{margin-top:28px;padding:17px 3px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;color:#91a0ae;font-size:10px}
-#printTables{display:none}
-@media(max-width:850px){
- .shell{padding:17px 14px 40px}.hero{padding:27px 23px;min-height:200px}
- .hero-art{font-size:80px}.stats{grid-template-columns:repeat(2,1fr)}
- .overview{grid-template-columns:1fr}.notes{grid-template-columns:1fr}
- .rental-cards{grid-template-columns:1fr}.topbar{align-items:flex-start}
- .brand strong{font-size:13px}
-}
-@media(max-width:520px){
- .hero-art{position:absolute;right:15px;bottom:5px;opacity:.25;font-size:100px}
- .hero-copy{max-width:100%}.hero p{max-width:90%}
- .stat{padding:14px}.stat strong{font-size:25px}
- .table-toolbar{align-items:flex-start;flex-direction:column}
- .toolbar-actions,.search{width:100%}.actions{justify-content:flex-end}
- .btn{padding:9px 10px}.brandmark{width:39px;height:39px}
- .footer{flex-direction:column}
-}
-@page{size:A4 landscape;margin:10mm}
-@media print{
- body{background:#fff}.shell{max-width:none;padding:0}
- .topbar .actions,.tabs,.search,.mode,.table-panel,.cloud-status{display:none!important}
- .hero{box-shadow:none;border-radius:12px;padding:18px 22px;min-height:0;margin-bottom:10px}
- .hero h1{font-size:25px}.stats{grid-template-columns:repeat(4,1fr);gap:7px}
- .stat{padding:9px;box-shadow:none}.stat strong{font-size:19px}
- .overview{grid-template-columns:1.2fr .8fr;gap:8px}
- .panel{padding:12px;box-shadow:none}
- #printTables{display:block!important;margin-top:14px}
- .print-table-section{margin:0 0 14px;break-inside:auto}
- .print-table-section h3{font:800 13px Manrope;color:#10283f;border-bottom:2px solid #1c9b91;padding-bottom:5px}
- .print-table-section table{width:100%;min-width:0}
- .print-table-section th{position:static;background:#eaf2f5}
- .print-table-section td,.print-table-section th{font-size:8pt;padding:5px;border:1px solid #e1e8ed}
- .notes{grid-template-columns:repeat(3,1fr)}
-}
-</style>
-</head>
-
-<body>
-<div class="shell">
-
-<header class="topbar">
- <div class="brand">
-  <div class="brandmark">🏍</div>
-  <div>
-   <small>BAKSOS 2027 • OPERASIONAL</small>
-   <strong>Dashboard Kebutuhan Motor</strong>
-  </div>
- </div>
- <div class="actions">
-  <button class="btn btn-soft" onclick="exportExcel()">▦ Ekspor Excel</button>
-  <button class="btn btn-soft" onclick="exportPDF()">▤ PDF / Print</button>
-  <button id="editBtn" class="btn btn-dark" onclick="toggleEdit()">🔐 Masuk Admin</button>
- </div>
-</header>
-
-<section class="hero">
- <div class="hero-copy">
-  <div class="eyebrow">Perencanaan armada • 2027</div>
-  <h1>Kebutuhan Motor<br>untuk Baksos 2027</h1>
-  <p>Ringkasan pembagian motor eksisting, pemetaan kebutuhan SDM, dan estimasi unit yang perlu disewa untuk mendukung kelancaran kegiatan.</p>
-  <div class="hero-tag">✦ Data terhubung dalam satu dashboard</div>
- </div>
- <div class="hero-art">🛵</div>
-</section>
-
-<div id="cloudStatus" class="cloud-status">
- <span class="cloud-dot"></span>
- <span id="cloudMessage">Menghubungkan ke database...</span>
-</div>
-
-<div id="modeBanner" class="mode">
- ✎ MODE ADMIN AKTIF — perubahan disimpan otomatis dan langsung tersinkronisasi ke semua perangkat.
-</div>
-
-<section class="stats">
- <div class="stat">
-  <div class="stat-icon">🏍️</div>
-  <label>Total motor tersedia</label>
-  <strong id="sTotal">0</strong>
-  <small>Unit motor dalam inventaris</small>
- </div>
- <div class="stat">
-  <div class="stat-icon">🧑‍🤝‍🧑</div>
-  <label>Kelompok motor teralokasi</label>
-  <strong id="sAssigned">0</strong>
-  <small>Termasuk motor digunakan bersama</small>
- </div>
- <div class="stat">
-  <div class="stat-icon">🧾</div>
-  <label>Kelompok SDM belum mendapat motor</label>
-  <strong id="sPending">0</strong>
-  <small>Kelompok kebutuhan sewa</small>
- </div>
- <div class="stat">
-  <div class="stat-icon">📍</div>
-  <label>Daerah cakupan</label>
-  <strong>3</strong>
-  <small>Cimahi • Bandung 2 • Bandung 3</small>
- </div>
-</section>
-
-<div class="section-head">
- <div>
-  <h2>🧾 Kebutuhan sewa motor per wilayah</h2>
-  <p>Daftar SDM yang belum mendapat alokasi motor.</p>
- </div>
-</div>
-<div id="rentalVisual" class="rental-cards"></div>
-
-<div class="section-head">
- <div>
-  <h2>Gambaran Distribusi</h2>
-  <p>Komposisi motor eksisting dan kebutuhan per wilayah.</p>
- </div>
-</div>
-
-<section class="overview">
- <div class="panel">
-  <div class="panel-title">🏁 Motor eksisting per daerah</div>
-  <div id="regionBars"></div>
- </div>
- <div class="panel">
-  <div class="panel-title">📊 Status kebutuhan</div>
-  <div class="donut-wrap">
-   <div class="donut">
-    <div class="donut-center">
-     <strong id="donutTotal">0</strong>
-     <small>KELOMPOK</small>
-    </div>
-   </div>
-   <div class="donut-legend">
-    <div>🟢 Sudah mendapat<b id="legendA">0</b></div>
-    <div>🟠 Belum mendapat<b id="legendP">0</b></div>
-   </div>
-  </div>
-  <p style="font-size:10px;color:var(--muted)">Data distribusi dihitung otomatis berdasarkan alokasi motor dan kebutuhan SDM.</p>
- </div>
-</section>
-
-<div class="section-head">
- <div>
-  <h2>Rincian Data</h2>
-  <p>Ketiga tabel menggunakan sumber data yang saling terhubung.</p>
- </div>
-</div>
-
-<div class="tabs">
- <button class="tab active" data-tab="motor" onclick="showTab('motor')">🏍 Motor Eksisting</button>
- <button class="tab" data-tab="sdm" onclick="showTab('sdm')">👥 Kebutuhan SDM</button>
- <button class="tab" data-tab="sewa" onclick="showTab('sewa')">🧾 Kebutuhan Sewa</button>
-</div>
-
-<div class="table-panel">
- <div class="table-toolbar">
-  <div>
-   <strong id="tableTitle">Daftar Motor Eksisting</strong>
-   <small id="tableDesc">Data kendaraan dan penanggung jawab</small>
-  </div>
-  <div class="toolbar-actions">
-   <input class="search" id="search" placeholder="⌕ Cari nama, plat, daerah..." oninput="renderTable()">
-   <button id="addRowBtn" class="btn btn-teal" onclick="addRow()" hidden>＋ Tambah Data</button>
-  </div>
- </div>
- <div class="table-scroll">
-  <table>
-   <thead id="thead"></thead>
-   <tbody id="tbody"></tbody>
-  </table>
- </div>
-</div>
-
-<div id="printTables" aria-hidden="true"></div>
-
-<div class="section-head">
- <div>
-  <h2>Catatan Operasional</h2>
-  <p>Informasi khusus yang perlu diperhatikan dalam perencanaan.</p>
- </div>
-</div>
-<div class="notes" id="notes"></div>
-
-<div class="rental-callout">
- <strong>💡 Catatan proyeksi sewa:</strong>
- <span id="rentalNote"></span>
- Angka kebutuhan sewa di atas belum memasukkan Rifan karena masih belajar.
-</div>
-
-<div class="footer">
- <span>BAKSOS 2027 • Dashboard Kebutuhan Motor</span>
- <span>Data tersimpan secara terpusat</span>
-</div>
-</div>
-
-<script>
-// ======================================================
-// 1. DATA AWAL
-// ======================================================
-
-const initial = {
- existing:[
-  ["D 5430 GU","Revo 110","Cimahi","Sarijadi","Adam"],
-  ["Z 4438 MO","Revo Fit 110","Cimahi","Petra","Rifky"],
-  ["D 2395 SAI","Beat Putih","Cimahi","Petra","Aditya"],
-  ["D 4325 MP","Beat Pop Putih","Cimahi","Petra","Salsa"],
-  ["D 6086 KT","Beat Hijau","Cimahi","Petra","Annisa"],
-  ["D 4876 OJ","Beat Pop Hitam","Cimahi","Petra","Putri"],
-  ["D 4315 UBY","Beat Pop Putih","Cimahi","Petra","Allia"],
-  ["D 3671 UDE","X Ride Hitam","Cimahi","Murkid","Eko"],
-  ["D 4710 ACV","Beat Hitam","Cimahi","Petra","Amelia"],
-  ["D 4036 UEO","Beat Abu","Cimahi","Petra","Anggih"],
-  ["D 2209 ZCF","Beat Biru","Bandung 2","Petra","Indah RP"],
-  ["D 3219 MI","Beat Pop Putih","Bandung 2","SP","Ummi"],
-  ["D 5451 ZCR","X Ride Hijau","Bandung 2","Surabaya","Abdul"],
-  ["D 5482 ABI","Fino Burgundy","Bandung 2","SP","Sudiana"],
-  ["D 5395 UDV","Mio S","Bandung 2","Petra","Vera"],
-  ["D 2073 VEA","X Ride Hitam","Bandung 3","Surabaya","Kiki"],
-  ["D 2984 UCQ","Revo Fit 110","Bandung 3","Petra","Hisyam"],
-  ["D 2914 UCX","Fino Merah","Bandung 3","Surabaya","Tara"],
-  ["D 3102 UEA","Mio M3","Bandung 3","Pendawa","Desita"],
-  ["D 4796 ADV","Gear Merah","Bandung 3","Petra","Galih"]
- ],
- assigned:[
-  ["Adam","Cimahi","D 5430 GU","Revo 110",""],
-  ["Rifky","Cimahi","Z 4438 MO","Revo Fit 110",""],
-  ["Aditya","Cimahi","D 2395 SAI","Beat Putih",""],
-  ["Salsa","Cimahi","D 4325 MP","Beat Pop Putih",""],
-  ["Annisa","Cimahi","D 6086 KT","Beat Hijau",""],
-  ["Putri","Cimahi","D 4876 OJ","Beat Pop Hitam",""],
-  ["Allia","Cimahi","D 4315 UBY","Beat Pop Putih",""],
-  ["Eko","Cimahi","D 3671 UDE","X Ride Hitam",""],
-  ["Amelia","Cimahi","D 4710 ACV","Beat Hitam",""],
-  ["Anggih","Cimahi","D 4036 UEO","Beat Abu",""],
-  ["Indah RP","Bandung 2","D 2209 ZCF","Beat Biru",""],
-  ["Ummi","Bandung 2","D 3219 MI","Beat Pop Putih",""],
-  ["Abdul","Bandung 2","D 5451 ZCR","X Ride Hijau",""],
-  ["Sudiana","Bandung 2","D 5482 ABI","Fino Burgundy",""],
-  ["Vera","Bandung 2","D 5395 UDV","Mio S",""],
-  ["Kiki","Bandung 3","D 2073 VEA","X Ride Hitam","Fauziah"],
-  ["Hisyam","Bandung 3","D 2984 UCQ","Revo Fit 110",""],
-  ["Tara","Bandung 3","D 2914 UCX","Fino Merah",""],
-  ["Desita","Bandung 3","D 3102 UEA","Mio M3",""],
-  ["Galih","Bandung 3","D 4796 ADV","Gear Merah",""]
- ].map(x=>({
-  nama:x[0],daerah:x[1],status:"Sudah Dapat",
-  plat:x[2],motor:x[3],share:x[4]
- })),
- unassigned:[
-  ["Andika","Cimahi",""],
-  ["Haikal","Cimahi",""],
-  ["Hana","Cimahi",""],
-  ["Dela","Cimahi",""],
-  ["Rahmat","Bandung 3",""],
-  ["Rahma","Bandung 3",""],
-  ["Indah","Bandung 3",""],
-  ["Vera 2","Bandung 3","Yeyen"],
-  ["Ranti","Bandung 2",""],
-  ["Nayla","Bandung 2",""],
-  ["Adi","Bandung 2",""],
-  ["Ali","Bandung 2",""],
-  ["Annisa Dea","Bandung 2",""],
-  ["Nuri","Bandung 2",""],
-  ["Syifa","Bandung 2",""],
-  ["Nabila","Bandung 2",""],
-  ["Aradit","Bandung 2",""]
- ].map(x=>({nama:x[0],daerah:x[1],share:x[2]})),
- notes:[
-  "Rifan belum dikasih motor karena masih belajar.",
-  "Fauziah satu motor dengan Kiki.",
-  "Yeyen satu motor dengan Vera 2 karena masih belum lancar."
- ],
- rentalNote:""
-};
-
-const regions=["Cimahi","Bandung 2","Bandung 3"];
-
-// ======================================================
-// 2. FIREBASE
-// ======================================================
-
-const ADMIN_UID="d0N3QleuzjXDT5lo6Zg8GMyZdcg1";
-
-const firebaseConfig={
- apiKey:"AIzaSyDClPGOzwQes8w7InKDjRxYSNyyQWtjyHo",
- authDomain:"dashboard-kebutuhan-motor.firebaseapp.com",
- projectId:"dashboard-kebutuhan-motor",
- storageBucket:"dashboard-kebutuhan-motor.firebasestorage.app",
- messagingSenderId:"920973773990",
- appId:"1:920973773990:web:dd521bd0799401c28a7867"
-};
-
-let auth=null,firestore=null,dataRef=null;
-let editMode=false;
-let cloudReady=false;
-let cloudDocExists=null;
-let hasLocalPending=false;
-let saveTimer=null;
-let unsubscribeData=null;
-let isInitializing=false;
-let activeTab="motor";
-let db=loadLocalData();
-
-function clone(x){return JSON.parse(JSON.stringify(x))}
-
-function normalizeData(x){
- const base=clone(initial);
- x=x||{};
-
- return {
-  existing:Array.isArray(x.existing)?x.existing.map(r=>[
-   String(r[0]??r.plat??""),
-   String(r[1]??r.motor??""),
-   String(r[2]??r.daerah??""),
-   String(r[3]??r.posisi??""),
-   String(r[4]??r.pj??"")
-  ]):base.existing,
-
-  assigned:Array.isArray(x.assigned)?x.assigned.map(r=>({
-   nama:String(r.nama??""),
-   daerah:String(r.daerah??"Cimahi"),
-   status:"Sudah Dapat",
-   plat:String(r.plat??""),
-   motor:String(r.motor??""),
-   share:String(r.share??"")
-  })):base.assigned,
-
-  unassigned:Array.isArray(x.unassigned)?x.unassigned.map(r=>({
-   nama:String(r.nama??""),
-   daerah:String(r.daerah??"Cimahi"),
-   share:String(r.share??"")
-  })):base.unassigned,
-
-  notes:Array.isArray(x.notes)?x.notes:base.notes,
-  rentalNote:typeof x.rentalNote==="string"?x.rentalNote:base.rentalNote
- };
-}
-
-function loadLocalData(){
- try{
-  const raw=localStorage.getItem("baksosMotor2027");
-  return raw?normalizeData(JSON.parse(raw)):clone(initial);
- }catch(e){
-  return clone(initial);
- }
-}
-
-function saveLocal(){
- try{
-  localStorage.setItem("baksosMotor2027",JSON.stringify(db));
- }catch(e){console.warn(e)}
-}
-
-function toFirestoreData(source){
- return {
-  existing:source.existing.map(r=>({
-   plat:r[0],motor:r[1],daerah:r[2],posisi:r[3],pj:r[4]
-  })),
-  assigned:source.assigned,
-  unassigned:source.unassigned,
-  notes:source.notes,
-  rentalNote:source.rentalNote||""
- };
-}
-
-function fromFirestoreData(data){
- return normalizeData(data);
-}
-
-function setCloudStatus(message,state=""){
- document.getElementById("cloudMessage").textContent=message;
- document.getElementById("cloudStatus").className="cloud-status "+state;
-}
-
-async function ensureInitialDocument(){
- if(!auth?.currentUser ||
-    auth.currentUser.uid!==ADMIN_UID ||
-    cloudDocExists!==false ||
-    isInitializing)return;
-
- isInitializing=true;
-
- try{
-  const snap=await dataRef.get();
-
-  if(snap.exists){
-   cloudDocExists=true;
-   cloudReady=true;
-   db=fromFirestoreData(snap.data());
-   saveLocal();
-   renderAll();
-   setCloudStatus("Data Firestore sudah tersedia","online");
-   return;
-  }
-
-  await dataRef.set({
-   ...toFirestoreData(db),
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
-   updatedBy:auth.currentUser.uid
-  });
-
-  cloudDocExists=true;
-  cloudReady=true;
-  hasLocalPending=false;
-  setCloudStatus("Data awal berhasil dimasukkan ke Firestore","online");
-  renderAll();
-
- }catch(err){
-  console.error(err);
-  setCloudStatus("Gagal membuat data awal: "+(err.code||err.message),"error");
-  alert("Gagal membuat data awal.\n"+(err.code||"")+"\n"+err.message);
- }finally{
-  isInitializing=false;
- }
-}
-
-function initFirebase(){
- try{
-  firebase.initializeApp(firebaseConfig);
-  auth=firebase.auth();
-  firestore=firebase.firestore();
-  dataRef=firestore.collection("dashboards").doc("baksosMotor2027");
-
-  auth.onAuthStateChanged(user=>{
-   editMode=!!user&&user.uid===ADMIN_UID;
-
-   const btn=document.getElementById("editBtn");
-   btn.textContent=editMode?"↪ Keluar Admin":"🔐 Masuk Admin";
-
-   document.getElementById("modeBanner").classList.toggle("show",editMode);
-
-   if(user&&!editMode){
-    setCloudStatus("Akun ini bukan admin dashboard. Hak edit ditolak.","error");
-   }else if(editMode){
-    setCloudStatus("Admin aktif • memeriksa data cloud…","online");
-   }
-
-   renderAll();
-
-   if(editMode&&cloudDocExists===false)ensureInitialDocument();
-  });
-
-  unsubscribeData=dataRef.onSnapshot(snap=>{
-   if(snap.exists){
-    cloudDocExists=true;
-    cloudReady=true;
-
-    if(!hasLocalPending){
-     db=fromFirestoreData(snap.data());
-     saveLocal();
-     renderAll();
-    }
-
-    setCloudStatus(
-     hasLocalPending?"Menyinkronkan perubahan…":"Data cloud tersinkronisasi • pembaruan langsung aktif",
-     "online"
-    );
-   }else{
-    cloudDocExists=false;
-    cloudReady=false;
-
-    if(auth.currentUser?.uid===ADMIN_UID){
-     ensureInitialDocument();
-    }else{
-     setCloudStatus("Database belum diinisialisasi. Admin perlu masuk untuk memasukkan data awal.");
-    }
-   }
-  },err=>{
-   console.error(err);
-   setCloudStatus("Tidak dapat membaca Firestore: "+(err.code||err.message),"error");
-  });
-
- }catch(err){
-  console.error(err);
-  setCloudStatus("Konfigurasi Firebase tidak valid: "+err.message,"error");
- }
-}
-
-function scheduleCloudSave(){
- saveLocal();
-
- if(!editMode||!auth?.currentUser||!cloudReady)return;
-
- hasLocalPending=true;
- setCloudStatus("Ada perubahan • menyimpan otomatis…");
-
- clearTimeout(saveTimer);
-
- saveTimer=setTimeout(async()=>{
-  try{
-   await dataRef.set({
-    ...toFirestoreData(db),
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
-    updatedBy:auth.currentUser.uid
-   });
-
-   hasLocalPending=false;
-   setCloudStatus("Tersimpan di cloud • tersinkronisasi","online");
-
-  }catch(err){
-   hasLocalPending=false;
-   console.error(err);
-   setCloudStatus("Gagal menyimpan: "+(err.code||err.message),"error");
-   alert("Perubahan belum tersimpan ke cloud.\n"+(err.code||"")+"\n"+err.message);
-  }
- },500);
-}
-
-// ======================================================
-// 3. UTILITAS
-// ======================================================
-
-function esc(v){
- return String(v??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function askRequired(label){
- const value=prompt(label);
- if(value===null)return null;
- if(!value.trim()){
-  alert("Kolom ini wajib diisi.");
-  return askRequired(label);
- }
- return value.trim();
-}
-
-function askRegion(){
- const value=askRequired(
-  "Pilih daerah:\n1. Cimahi\n2. Bandung 2\n3. Bandung 3"
- );
- if(value===null)return null;
-
- const result=({"1":"Cimahi","2":"Bandung 2","3":"Bandung 3"})[value]||value;
-
- if(!regions.includes(result)){
-  alert("Daerah tidak valid.");
-  return askRegion();
- }
- return result;
-}
-
-function askShare(){
- const shared=confirm(
-  "Apakah motor digunakan bersama dengan orang lain?\n\nOK = Ya\nCancel = Tidak"
- );
- if(!shared)return "";
- return askRequired("Masukkan nama orang yang berbagi motor:");
-}
-
-function askMotor(){
- if(!db.existing.length){
-  alert("Belum ada motor dalam inventaris.");
-  return null;
- }
-
- const daftar=db.existing.map((x,i)=>
-  (i+1)+". "+x[0]+" - "+x[1]+" ("+x[2]+")"
- ).join("\n");
-
- const pilihan=prompt("Pilih nomor motor yang digunakan:\n\n"+daftar);
- if(pilihan===null)return null;
-
- const index=Number(pilihan)-1;
-
- if(!Number.isInteger(index)||index<0||index>=db.existing.length){
-  alert("Nomor motor tidak valid.");
-  return askMotor();
- }
-
- return db.existing[index];
-}
-
-function markChanged(){
- scheduleCloudSave();
- renderAll();
-}
-
-// ======================================================
-// 4. SINKRONISASI ANTARTABEL
-// ======================================================
-
-// Ketika motor dihapus, SDM penerima motor otomatis
-// dipindahkan ke daftar kebutuhan sewa.
-
-function removeExisting(index, oldPlate=null){
- const row=db.existing[index];
- if(!row)return;
-
- const plate=oldPlate||row[0];
-
- const linked=db.assigned.filter(x=>x.plat===plate);
-
- linked.forEach(person=>{
-  db.unassigned.push({
-   nama:person.nama,
-   daerah:person.daerah,
-   share:person.share||""
-  });
- });
-
- db.assigned=db.assigned.filter(x=>x.plat!==plate);
- db.existing.splice(index,1);
-}
-
-// Mengubah seluruh data SDM terkait nomor motor.
-
-function syncAssignedMotor(item){
- const motor=db.existing.find(x=>x[0]===item.plat);
-
- if(motor){
-  item.motor=motor[1];
-  item.daerah=motor[2];
-
-  if(!motor[4])motor[4]=item.nama;
- }
-}
-
-// ======================================================
-// 5. RENDER DASHBOARD
-// ======================================================
-
-function renderAll(){
- renderStats();
- renderTable();
- renderNotes();
-}
-
-function renderStats(){
- const total=db.existing.length;
- const assigned=db.assigned.length;
- const pending=db.unassigned.length;
-
- document.getElementById("sTotal").textContent=total;
- document.getElementById("sAssigned").textContent=assigned;
- document.getElementById("sPending").textContent=pending;
-
- document.getElementById("donutTotal").textContent=assigned+pending;
- document.getElementById("legendA").textContent=assigned;
- document.getElementById("legendP").textContent=pending;
-
- const pct=assigned/(assigned+pending||1)*100;
-
- document.querySelector(".donut").style.background=
-  `conic-gradient(var(--teal) 0 ${pct}%,var(--orange) ${pct}% 100%)`;
-
- document.getElementById("regionBars").innerHTML=regions.map(r=>{
-  const n=db.existing.filter(x=>x[2]===r).length;
-
-  return `
-   <div class="barrow">
-    <span>${esc(r)}</span>
-    <div class="bartrack">
-     <div class="barfill" style="width:${total?n/total*100:0}%"></div>
-    </div>
-    <b>${n} unit</b>
-   </div>`;
- }).join("");
-
- const colors={
-  "Cimahi":["#e9f3ff","#3479c7","🏙️"],
-  "Bandung 2":["#e4f6f0","#168c7e","🌿"],
-  "Bandung 3":["#fff0e4","#c87935","🌄"]
- };
-
- document.getElementById("rentalVisual").innerHTML=regions.map(r=>{
-  const rows=db.unassigned.filter(x=>x.daerah===r);
-  const c=colors[r];
-
-  const names=rows.map(x=>
-   esc(x.nama)+(x.share?" + "+esc(x.share):"")
-  ).join(" • ");
-
-  return `
-   <article class="rental-card">
-    <h3>${c[2]} ${esc(r)}</h3>
-    <div class="rental-number">${rows.length} <small>unit motor</small></div>
-    <div class="rental-sub">${rows.length} kelompok kebutuhan sewa</div>
-    <div class="rental-meter">
-     <span style="width:${pending?rows.length/pending*100:0}%;background:${c[1]}"></span>
-    </div>
-    <div class="rental-names">${names||"Tidak ada kebutuhan sewa"}</div>
-   </article>`;
- }).join("");
-}
-
-function showTab(t){
- activeTab=t;
-
- document.querySelectorAll(".tab").forEach(b=>
-  b.classList.toggle("active",b.dataset.tab===t)
- );
-
- document.getElementById("search").value="";
- renderTable();
-}
-
-function cell(value,kind,index,field){
- if(!editMode)return esc(value??"");
-
- return `
-  <input class="editfield"
-   value="${esc(value??"")}"
-   onchange="updateField('${kind}',${index},'${field}',this.value)">
- `;
-}
-
-function shareCell(kind,index,value){
- if(!editMode){
-  return value
-   ? `<span class="share-note">Berbagi dengan ${esc(value)}</span>`
-   : `<span class="pill blue">Tidak berbagi</span>`;
- }
-
- return `
-  <div style="min-width:130px">
-   <select class="editselect" onchange="toggleShare('${kind}',${index},this.value)">
-    <option value="no" ${!value?"selected":""}>Tidak berbagi</option>
-    <option value="yes" ${value?"selected":""}>Ya, berbagi</option>
-   </select>
-   ${value?`
-    <input class="editfield" style="margin-top:5px"
-     value="${esc(value)}"
-     placeholder="Nama rekan berbagi"
-     onchange="updateField('${kind}',${index},'share',this.value)">
-   `:""}
-  </div>
- `;
-}
-
-function deleteButton(kind,index){
- if(!editMode)return "";
-
- return `
-  <button class="btn btn-red btn-small"
-   onclick="deleteRow('${kind}',${index})">Hapus</button>
- `;
-}
-
-function renderTable(){
- const q=document.getElementById("search").value.toLowerCase();
- let h="",b="";
-
- const addBtn=document.getElementById("addRowBtn");
- addBtn.hidden=!editMode;
- addBtn.textContent=
-  activeTab==="motor"?"＋ Tambah Motor":
-  activeTab==="sdm"?"＋ Tambah SDM":"＋ Tambah Kebutuhan Sewa";
-
- if(activeTab==="motor"){
-  document.getElementById("tableTitle").textContent="Daftar Motor Eksisting";
-  document.getElementById("tableDesc").textContent=
-   db.existing.length+" unit • data kendaraan dan penanggung jawab";
-
-  h=`<tr>
-   <th>No.</th><th>Nomor Plat</th><th>Merek / Tipe</th>
-   <th>Pemilik</th><th>Posisi</th><th>PJ Baksos</th>
-   <th>Alokasi</th><th>Aksi</th>
-  </tr>`;
-
-  b=db.existing.map((r,i)=>({r,i}))
-   .filter(o=>o.r.join(" ").toLowerCase().includes(q))
-   .map(({r,i})=>{
-    const linked=db.assigned.filter(x=>x.plat===r[0]);
-    const shared=linked.some(x=>x.share);
-
-    return `<tr>
-     <td>${i+1}</td>
-     <td class="plate">${cell(r[0],"existing",i,0)}</td>
-     <td>${cell(r[1],"existing",i,1)}</td>
-     <td>${cell(r[2],"existing",i,2)}</td>
-     <td>${cell(r[3],"existing",i,3)}</td>
-     <td>${cell(r[4],"existing",i,4)}</td>
-     <td>
-      <span class="pill ${shared?"orange":""}">
-       ${linked.length?linked.length+" SDM":"Belum dialokasikan"}
-      </span>
-      ${shared?'<div class="share-note">Digunakan bersama</div>':""}
-     </td>
-     <td>${deleteButton("existing",i)}</td>
-    </tr>`;
-   }).join("");
-
- }else if(activeTab==="sdm"){
-  document.getElementById("tableTitle").textContent="Kebutuhan Motor Berdasarkan SDM";
-  document.getElementById("tableDesc").textContent=
-   "SDM penerima motor dan SDM yang belum mendapat motor";
-
-  h=`<tr>
-   <th>No.</th><th>Nama SDM</th><th>Asal Daerah</th>
-   <th>Status Motor</th><th>Nomor Plat</th>
-   <th>Merek / Tipe</th><th>Berbagi Motor</th><th>Aksi</th>
-  </tr>`;
-
-  const rows=[
-   ...db.assigned.map((x,i)=>({...x,_kind:"assigned",_i:i})),
-   ...db.unassigned.map((x,i)=>({
-    ...x,status:"Belum Dapat",plat:"",motor:"",
-    _kind:"unassigned",_i:i
-   }))
-  ];
-
-  b=rows.filter(x=>
-   [x.nama,x.daerah,x.status,x.plat,x.motor,x.share].join(" ").toLowerCase().includes(q)
-  ).map((x,j)=>`
-   <tr>
-    <td>${j+1}</td>
-    <td>${cell(x.nama,x._kind,x._i,"nama")}</td>
-    <td>${cell(x.daerah,x._kind,x._i,"daerah")}</td>
-    <td><span class="pill ${x.status==="Belum Dapat"?"orange":""}">${x.status}</span></td>
-    <td class="plate">${esc(x.plat||"—")}</td>
-    <td>${esc(x.motor||"—")}</td>
-    <td>${shareCell(x._kind,x._i,x.share)}</td>
-    <td>${deleteButton(x._kind,x._i)}</td>
-   </tr>
-  `).join("");
-
- }else{
-  document.getElementById("tableTitle").textContent="Kebutuhan Sewa Motor";
-  document.getElementById("tableDesc").textContent=
-   db.unassigned.length+" kelompok SDM belum mendapat motor";
-
-  h=`<tr>
-   <th>No.</th><th>Nama SDM</th><th>Asal Daerah</th>
-   <th>Berbagi Motor</th><th>Keterangan</th><th>Aksi</th>
-  </tr>`;
-
-  b=db.unassigned.map((x,i)=>({x,i}))
-   .filter(o=>(o.x.nama+" "+o.x.daerah+" "+o.x.share).toLowerCase().includes(q))
-   .map(({x,i})=>`
-    <tr>
-     <td>${i+1}</td>
-     <td>${cell(x.nama,"unassigned",i,"nama")}</td>
-     <td>${cell(x.daerah,"unassigned",i,"daerah")}</td>
-     <td>${shareCell("unassigned",i,x.share)}</td>
-     <td>${x.share?"Berbagi kendaraan":"Memerlukan kendaraan"}</td>
-     <td>${deleteButton("unassigned",i)}</td>
-    </tr>
-   `).join("");
- }
-
- document.getElementById("thead").innerHTML=h;
- document.getElementById("tbody").innerHTML=
-  b||`<tr><td colspan="9" class="empty">Tidak ada data yang cocok.</td></tr>`;
-}
-
-// ======================================================
-// 6. TAMBAH BARIS
-// ======================================================
-
-function addRow(){
- if(!editMode){
-  alert("Silakan masuk sebagai Admin terlebih dahulu.");
-  return;
- }
-
- if(activeTab==="motor"){
-  const plat=askRequired("Masukkan nomor plat motor:");
-  if(plat===null)return;
-
-  const motor=askRequired("Masukkan merek / tipe motor:");
-  if(motor===null)return;
-
-  const daerah=askRegion();
-  if(daerah===null)return;
-
-  const posisi=askRequired("Masukkan posisi / pemilik motor:");
-  if(posisi===null)return;
-
-  const pj=prompt("Masukkan PJ Baksos (boleh dikosongkan):")||"";
-
-  if(db.existing.some(x=>x[0].toLowerCase()===plat.toLowerCase())){
-   alert("Nomor plat tersebut sudah terdaftar.");
-   return;
-  }
-
-  db.existing.push([plat,motor,daerah,posisi,pj]);
-
-  const allocated=confirm(
-   "Apakah motor ini langsung dialokasikan kepada PJ tersebut?"
-  );
-
-  if(allocated){
-   if(!pj.trim()){
-    alert("Motor ditambahkan, tetapi belum dialokasikan karena nama PJ kosong.");
-   }else{
-    const share=askShare();
-
-    db.assigned.push({
-     nama:pj,daerah,status:"Sudah Dapat",
-     plat,motor,share:share||""
-    });
-   }
-  }
-
- }else if(activeTab==="sdm"){
-  const nama=askRequired("Masukkan nama SDM:");
-  if(nama===null)return;
-
-  const daerah=askRegion();
-  if(daerah===null)return;
-
-  const status=prompt(
-   "Pilih status motor:\n\n1 = Sudah Dapat Motor\n2 = Belum Dapat Motor",
-   "2"
-  );
-
-  if(status===null)return;
-  if(status!=="1"&&status!=="2"){
-   alert("Pilihan tidak valid.");
-   return;
-  }
-
-  if(status==="2"){
-   const share=askShare();
-
-   db.unassigned.push({
-    nama,daerah,share:share||""
-   });
-  }else{
-   const motor=askMotor();
-   if(!motor)return;
-
-   if(db.assigned.some(x=>x.nama.toLowerCase()===nama.toLowerCase())){
-    alert("Nama SDM sudah terdaftar sebagai penerima motor.");
-    return;
-   }
-
-   const share=askShare();
-
-   db.assigned.push({
-    nama,daerah,status:"Sudah Dapat",
-    plat:motor[0],motor:motor[1],share:share||""
-   });
-
-   if(!motor[4])motor[4]=nama;
-  }
-
- }else if(activeTab==="sewa"){
-  const nama=askRequired("Masukkan nama SDM:");
-  if(nama===null)return;
-
-  const daerah=askRegion();
-  if(daerah===null)return;
-
-  const share=askShare();
-
-  db.unassigned.push({
-   nama,daerah,share:share||""
-  });
- }
-
- markChanged();
- alert("Data berhasil ditambahkan. Perubahan akan disinkronisasi ke cloud.");
-}
-
-// ======================================================
-// 7. EDIT DATA
-// ======================================================
-
-function updateField(kind,i,field,val){
- val=String(val??"").trim();
-
- if(kind==="existing"){
- const row=db.existing[i];
- if(!row)return;
-
- const oldPlate=row[0];
- const oldValue=row[Number(field)];
-
- row[Number(field)]=val;
-
- db.assigned.filter(x=>x.plat===oldPlate).forEach(person=>{
-  if(Number(field)===0)person.plat=val;
-  if(Number(field)===1)person.motor=val;
-  if(Number(field)===2)person.daerah=val;
-  if(Number(field)===4 && person.nama===oldValue){
-   person.nama=val;
-  }
- });
-
- if(row.every(x=>!String(x).trim())){
-  removeExisting(i,oldPlate);
-  alert("Baris motor kosong telah dihapus. SDM terkait otomatis dipindahkan ke kebutuhan sewa.");
- }
-}
-
-  // Sinkronisasi perubahan motor dengan SDM penerima.
-  db.assigned.filter(x=>x.plat===oldPlate).forEach(person=>{
-   if(Number(field)===0)person.plat=newPlate;
-   if(Number(field)===1)person.motor=val;
-   if(Number(field)===2)person.daerah=val;
-   if(Number(field)===4 && person.nama===row[4]){
-    person.nama=val;
-   }
-  });
-
-  // Jika seluruh kolom kosong, motor dihapus otomatis.
-  if(row.every(x=>!String(x).trim())){
-   removeExisting(i);
-   alert("Baris motor kosong telah dihapus. SDM terkait otomatis dipindahkan ke kebutuhan sewa.");
-  }
-
- }else if(kind==="assigned"){
-  const item=db.assigned[i];
-  if(!item)return;
-
-  const oldName=item.nama;
-  item[field]=val;
-
-  if(field==="plat"){
-   const motor=db.existing.find(x=>x[0]===val);
-   if(motor){
-    item.motor=motor[1];
-    item.daerah=motor[2];
-   }
-  }
-
-  const ex=db.existing.find(x=>x[0]===item.plat);
-
-  if(ex){
-   if(field==="nama"&&ex[4]===oldName)ex[4]=val;
-   if(field==="daerah")ex[2]=val;
-  }
-
- }else if(kind==="unassigned"){
-  const item=db.unassigned[i];
-  if(item)item[field]=val;
- }
-
- markChanged();
-}
-
-// Mengubah pilihan berbagi motor secara langsung dari tabel.
-
-function toggleShare(kind,i,value){
- const target=kind==="assigned"?db.assigned[i]:db.unassigned[i];
- if(!target)return;
-
- if(value==="yes"){
-  const name=askRequired("Masukkan nama orang yang berbagi motor:");
-  if(name===null){
-   renderTable();
-   return;
-  }
-  target.share=name;
- }else{
-  target.share="";
- }
-
- markChanged();
-}
-
-// ======================================================
-// 8. HAPUS BARIS
-// ======================================================
-
-function deleteRow(kind,i){
- if(!editMode)return;
-
- let message="Yakin ingin menghapus data ini?";
-
- if(kind==="existing"){
-  message="Hapus motor ini?\n\nSDM yang menggunakan motor tersebut akan otomatis dipindahkan ke daftar kebutuhan sewa.";
- }
-
- if(!confirm(message))return;
-
- if(kind==="existing"){
-  removeExisting(i);
- }else if(kind==="assigned"){
-  const person=db.assigned[i];
-  if(person){
-   db.unassigned.push({
-    nama:person.nama,
-    daerah:person.daerah,
-    share:person.share||""
-   });
-   db.assigned.splice(i,1);
-  }
- }else if(kind==="unassigned"){
-  db.unassigned.splice(i,1);
- }
-
- markChanged();
-}
-
-// ======================================================
-// 9. LOGIN ADMIN
-// ======================================================
-
-async function toggleEdit(){
- if(!auth){
-  alert("Firebase belum dikonfigurasi.");
-  return;
- }
-
- if(auth.currentUser){
-  if(auth.currentUser.uid!==ADMIN_UID){
-   alert("Akun ini tidak memiliki hak admin.");
-   await auth.signOut();
-   return;
-  }
-
-  try{
-   await auth.signOut();
-   setCloudStatus("Anda telah keluar dari akun admin. Data tetap dapat dilihat publik.","online");
-  }catch(err){
-   alert("Gagal keluar: "+err.message);
-  }
-  return;
- }
-
- const email=prompt("Masukkan email akun admin Firebase:");
- if(!email)return;
-
- const password=prompt("Masukkan password akun admin:");
- if(!password)return;
-
- try{
-  await auth.signInWithEmailAndPassword(email.trim(),password);
- }catch(err){
-  alert("Login admin gagal: "+(err.code||err.message));
- }
-}
-
-// ======================================================
-// 10. CATATAN
-// ======================================================
-
-function renderNotes(){
- document.getElementById("notes").innerHTML=db.notes.map((n,i)=>`
-  <div class="note">
-   <b>✦ Catatan ${i+1}</b>
-   ${esc(n)}
-  </div>
- `).join("");
-
- document.getElementById("rentalNote").textContent=db.rentalNote||"";
-}
-
-// ======================================================
-// 11. PRINT / PDF
-// ======================================================
-
-function renderPrintTables(){
- const wrap=document.getElementById("printTables");
-
- const table=(title,headers,rows)=>`
-  <section class="print-table-section">
-   <h3>${title}</h3>
-   <table>
-    <thead><tr>${headers.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead>
-    <tbody>
-     ${rows.map(row=>`
-      <tr>${row.map(x=>`<td>${esc(x??"—")}</td>`).join("")}</tr>
-     `).join("")}
-    </tbody>
-   </table>
-  </section>
- `;
-
- const motor=db.existing.map((r,i)=>[i+1,...r]);
-
- const sdm=[
-  ...db.assigned.map(x=>[
-   x.nama,x.daerah,"Sudah Dapat",x.plat,x.motor,
-   x.share?"Berbagi dengan "+x.share:"Tidak berbagi"
-  ]),
-  ...db.unassigned.map(x=>[
-   x.nama,x.daerah,"Belum Dapat","—","—",
-   x.share?"Berbagi dengan "+x.share:"Tidak berbagi"
-  ])
- ].map((r,i)=>[i+1,...r]);
-
- const sewa=db.unassigned.map((x,i)=>[
-  i+1,x.nama,x.daerah,
-  x.share?"Satu motor dengan "+x.share:"Memerlukan kendaraan",
-  "Belum Dapat"
- ]);
-
- wrap.innerHTML=
-  table("1. Motor Eksisting",
-   ["No.","Nomor Plat","Merek / Tipe","Pemilik","Posisi","PJ Baksos"],motor)+
-  table("2. Kebutuhan SDM",
-   ["No.","Nama SDM","Asal Daerah","Status Motor","Nomor Plat","Merek / Tipe","Keterangan"],sdm)+
-  table("3. Kebutuhan Sewa",
-   ["No.","Nama SDM","Asal Daerah","Keterangan","Status"],sewa);
-}
-
-window.addEventListener("beforeprint",renderPrintTables);
-
-function exportPDF(){
- renderPrintTables();
- window.print();
-}
-
-// ======================================================
-// 12. EKSPOR EXCEL
-// ======================================================
-
-function exportExcel(){
- if(typeof XLSX==="undefined"){
-  alert("Pustaka Excel belum termuat. Periksa koneksi internet.");
-  return;
- }
-
- const wb=XLSX.utils.book_new();
-
- const add=(name,rows)=>{
-  XLSX.utils.book_append_sheet(
-   wb,XLSX.utils.aoa_to_sheet(rows),name
-  );
- };
-
- add("Motor Eksisting",[
-  ["Nomor Plat","Merek/Tipe","Pemilik","Posisi","PJ Baksos"],
-  ...db.existing
- ]);
-
- add("Kebutuhan SDM",[
-  ["Nama SDM","Asal Daerah","Status Motor","Nomor Plat","Merek/Tipe","Keterangan"],
-  ...db.assigned.map(x=>[
-   x.nama,x.daerah,"Sudah Dapat",x.plat,x.motor,
-   x.share?"Berbagi dengan "+x.share:"Tidak berbagi"
-  ]),
-  ...db.unassigned.map(x=>[
-   x.nama,x.daerah,"Belum Dapat","","",
-   x.share?"Berbagi dengan "+x.share:"Tidak berbagi"
-  ])
- ]);
-
- add("Kebutuhan Sewa",[
-  ["Nama SDM","Asal Daerah","Keterangan"],
-  ...db.unassigned.map(x=>[
-   x.nama,x.daerah,
-   x.share?"Berbagi dengan "+x.share:"Memerlukan kendaraan"
-  ])
- ]);
-
- add("Catatan",[
-  ["Catatan"],
-  ...db.notes.map(x=>[x]),
-  [db.rentalNote]
- ]);
-
- XLSX.writeFile(wb,"Kebutuhan_Motor_Baksos_2027.xlsx");
-}
-
-// ======================================================
-// 13. MULAI APLIKASI
-// ======================================================
-
-renderAll();
-initFirebase();
-</script>
-</body>
+<!doctype html>  <html lang="id">  
+<head>  
+<meta charset="utf-8">  
+<meta name="viewport" content="width=device-width,initial-scale=1">  
+<meta name="theme-color" content="#10283f">  
+<title>Dashboar Motor</title>  
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>  
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>  
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>  
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>  
+<link rel="preconnect" href="https://fonts.googleapis.com">  
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">  
+<style>  
+:root{--navy:#10283f;--navy2:#174b61;--teal:#1c9b91;--mint:#dff5ef;--sky:#e8f2ff;--orange:#f39a52;--paper:#f5f8fb;--ink:#203247;--muted:#718196;--line:#e5ebf1;--white:#fff;--red:#df6c66;--shadow:0 14px 38px rgba(22,49,75,.08)}  
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:'DM Sans',sans-serif;color:var(--ink)}button,input{font:inherit}.shell{max-width:1440px;margin:auto;padding:26px 34px 60px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.brandmark{width:45px;height:45px;border-radius:15px;background:linear-gradient(135deg,var(--teal),#53c6b1);display:grid;place-items:center;color:white;font-size:23px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.8px;font-weight:800}.brand strong{font:800 16px Manrope;color:var(--navy)}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:12px;cursor:pointer}.btn-dark{background:var(--navy);color:white}.btn-soft{background:white;color:var(--navy);border:1px solid var(--line)}.btn-teal{background:var(--teal);color:white}.hero{background:linear-gradient(115deg,#10283f,#174b61 62%,#168f88);border-radius:27px;padding:34px 38px;color:white;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:220px;box-shadow:var(--shadow)}.hero-copy{position:relative;z-index:2;max-width:630px}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#8ce0d2;font-weight:800}.hero h1{font:800 clamp(28px,4vw,43px)/1.12 Manrope;margin:13px 0 12px;letter-spacing:-1.5px}.hero p{margin:0;color:#d1e2e9;font-size:14px;line-height:1.7;max-width:550px}.hero-art{font-size:112px;filter:drop-shadow(0 15px 12px #071b2a55);margin-right:5%;transform:rotate(-8deg)}.hero-tag{display:inline-flex;margin-top:19px;background:#ffffff18;border:1px solid #ffffff30;border-radius:99px;padding:8px 12px;font-size:11px;font-weight:700}.cloud-status{display:flex;align-items:center;gap:8px;margin:12px 0;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--muted);font-size:11px;font-weight:700}.cloud-dot{width:8px;height:8px;border-radius:50%;background:#d6a04b}.cloud-status.online .cloud-dot{background:var(--teal)}.cloud-status.error .cloud-dot{background:var(--red)}.mode{display:none;background:#fff4e8;color:#a65d22;border:1px solid #f3d3b2;padding:10px 13px;border-radius:10px;font-size:11px;font-weight:800;margin:12px 0}.mode.show{display:block}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:20px 0}.stat{background:white;border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:0 5px 18px #173d5608}.stat-icon{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;font-size:19px;background:var(--sky)}.stat label{color:var(--muted);font-size:11px;font-weight:700;display:block;margin-top:13px}.stat strong{font:800 29px Manrope;color:var(--navy);display:block;margin-top:3px}.stat small{font-size:10px;color:var(--muted)}.pill{display:inline-flex;padding:5px 8px;border-radius:20px;background:var(--mint);color:#168176;font-weight:800;font-size:9px}.pill.orange{background:#fff0e3;color:#b96c2c}.pill.blue{background:#eaf2ff;color:#376eb2}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 2px 13px}.section-head h2{font:800 18px Manrope;color:var(--navy);margin:0}.section-head p{font-size:11px;color:var(--muted);margin:5px 0 0}.overview{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 5px 18px #173d5608}.panel-title{font:800 13px Manrope;color:var(--navy);margin-bottom:17px}.barrow{display:grid;grid-template-columns:90px 1fr 48px;align-items:center;gap:10px;margin:15px 0}.barrow span,.barrow b{font-size:11px;font-weight:700}.bartrack{height:11px;border-radius:20px;background:#edf2f6;overflow:hidden}.barfill{height:100%;border-radius:20px;background:linear-gradient(90deg,#168e88,#61cdb8)}.donut-wrap{display:flex;align-items:center;gap:23px}.donut{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative;background:conic-gradient(var(--teal) 0 54%,var(--orange) 54% 100%)}.donut:after{content:"";width:88px;height:88px;background:white;border-radius:50%;position:absolute}.donut-center{z-index:1;text-align:center}.donut-center strong{font:800 25px Manrope;color:var(--navy);display:block}.donut-center small{font-size:9px;color:var(--muted)}.donut-legend{display:grid;gap:12px;font-size:11px;color:var(--muted)}.donut-legend b{display:block;color:var(--navy);font-size:15px;margin-top:2px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0 12px}.tab{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 14px;color:#66788c;font-size:11px;font-weight:800;cursor:pointer}.tab.active{background:var(--navy);border-color:var(--navy);color:white}.table-panel{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}.table-toolbar{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.table-toolbar strong{font:800 13px Manrope;color:var(--navy)}.table-toolbar small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.search{border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:200px;font-size:11px;outline:none}.table-scroll{overflow:auto;max-height:510px}table{border-collapse:collapse;width:100%;min-width:720px}th{background:#f7f9fb;color:#718196;text-transform:uppercase;letter-spacing:.7px;font-size:9px;text-align:left;padding:13px 15px;position:sticky;top:0;z-index:1}td{padding:12px 15px;border-top:1px solid #eef2f5;font-size:11px;color:#40536a}tr:hover td{background:#fbfdff}.plate{font-weight:800;color:var(--navy)}.editfield{border:1px solid #b8d9d5;background:#f3fffc;border-radius:6px;padding:6px;width:100%;min-width:75px;color:var(--navy);font-size:11px}.share-note{font-size:9px;color:#b56a2e;font-weight:700;margin-top:4px}.empty{text-align:center;padding:30px;color:var(--muted)}.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.note{background:#fff9f1;border:1px solid #f8e8d4;border-radius:15px;padding:14px;font-size:11px;line-height:1.6;color:#795b3e}.note b{display:block;color:#a65f25;margin-bottom:4px}.rental-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 18px}.rental-card{border:1px solid var(--line);border-radius:17px;background:#fff;padding:16px;position:relative;overflow:hidden}.rental-card h3{font:800 12px Manrope;margin:0;color:var(--navy)}.rental-number{font:800 28px Manrope;color:var(--navy);margin:10px 0 2px}.rental-number small{font:700 10px 'DM Sans';color:var(--muted)}.rental-sub,.rental-names{font-size:10px;color:var(--muted);line-height:1.6}.rental-meter{height:6px;border-radius:20px;background:#edf2f6;margin:10px 0;overflow:hidden}.rental-meter span{height:100%;display:block;background:var(--teal)}.rental-callout{background:#fff8ef;border:1px solid #f5dfc8;border-radius:16px;padding:15px;margin-top:14px;color:#805b3b;font-size:11px;line-height:1.6}.footer{margin-top:28px;padding:17px 3px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;color:#91a0ae;font-size:10px}#printTables{display:none}  
+@media(max-width:850px){.shell{padding:17px 14px 40px}.hero{padding:27px 23px;min-height:200px}.hero-art{font-size:80px}.stats{grid-template-columns:repeat(2,1fr)}.overview{grid-template-columns:1fr}.notes{grid-template-columns:1fr}.rental-cards{grid-template-columns:1fr}.topbar{align-items:flex-start}.brand strong{font-size:13px}}  
+@media(max-width:520px){.hero-art{position:absolute;right:15px;bottom:5px;opacity:.25;font-size:100px}.hero-copy{max-width:100%}.hero p{max-width:90%}.stat{padding:14px}.stat strong{font-size:25px}.table-toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}.actions{justify-content:flex-end}.btn{padding:9px 10px}.brandmark{width:39px;height:39px}.footer{flex-direction:column}}  
+@page{size:A4 landscape;margin:10mm}@media print{body{background:#fff}.shell{max-width:none;padding:0}.topbar .actions,.tabs,.search,.mode,.table-panel{display:none!important}.hero{box-shadow:none;border-radius:12px;padding:18px 22px;min-height:0;margin-bottom:10px}.hero h1{font-size:25px}.stats{grid-template-columns:repeat(4,1fr);gap:7px}.stat{padding:9px;box-shadow:none}.stat strong{font-size:19px}.overview{grid-template-columns:1.2fr .8fr;gap:8px}.panel{padding:12px;box-shadow:none}#printTables{display:block!important;margin-top:14px}.print-table-section{margin:0 0 14px;break-inside:auto}.print-table-section h3{font:800 13px Manrope;color:#10283f;border-bottom:2px solid #1c9b91;padding-bottom:5px}.print-table-section table{width:100%;min-width:0}.print-table-section th{position:static;background:#eaf2f5}.print-table-section td,.print-table-section th{font-size:8pt;padding:5px;border:1px solid #e1e8ed}.notes{grid-template-columns:repeat(3,1fr)}}  
+</style>  
+</head>  
+<body>  
+<div class="shell">  
+<header class="topbar">  
+ <div class="brand"><div class="brandmark">🏍</div><div><small>BAKSOS 2027 • OPERASIONAL</small><strong>Dashboard Kebutuhan Motor</strong></div></div>  
+ <div class="actions">  
+  <button class="btn btn-soft" onclick="exportExcel()">▦ Ekspor Excel</button>  
+  <button class="btn btn-soft" onclick="exportPDF()">▤ PDF / Print</button>  
+  <button id="editBtn" class="btn btn-dark" onclick="toggleEdit()">🔐 Masuk Admin</button>  
+ </div>  
+</header>  
+<section class="hero"><div class="hero-copy"><div class="eyebrow">Perencanaan armada • 2027</div><h1>Kebutuhan Motor<br>untuk Baksos 2027</h1><p>Ringkasan pembagian motor eksisting, pemetaan kebutuhan SDM, dan estimasi unit yang perlu disewa untuk mendukung kelancaran kegiatan.</p><div class="hero-tag">✦ Data terhubung dalam satu dashboard</div></div><div class="hero-art">🛵</div></section>  
+<div id="modeBanner" class="mode">✎ MODE ADMIN AKTIF — perubahan disimpan otomatis dan langsung tersinkronisasi ke semua perangkat.</div>  
+<section class="stats">  
+ <div class="stat"><div class="stat-icon">🏍️</div><label>Total motor tersedia</label><strong id="sTotal">20</strong><small>Unit motor dalam inventaris</small></div>  
+ <div class="stat"><div class="stat-icon">🧑‍🤝‍🧑</div><label>Kelompok motor teralokasi</label><strong id="sAssigned">20</strong><small>Termasuk motor digunakan bersama</small></div>  
+ <div class="stat"><div class="stat-icon">🧾</div><label>Kelompok SDM belum mendapat motor</label><strong id="sPending">17</strong><small>Kelompok kebutuhan sewa</small></div>  
+ <div class="stat"><div class="stat-icon">📍</div><label>Daerah cakupan</label><strong>3</strong><small>Cimahi • Bandung 2 • Bandung 3</small></div>  
+</section>  
+<div class="section-head"><div><h2>🧾 Kebutuhan sewa motor per wilayah</h2><p>Daftar SDM yang belum mendapat alokasi motor.</p></div></div>  
+<div id="rentalVisual" class="rental-cards"></div>  
+<div class="section-head"><div><h2>Gambaran Distribusi</h2><p>Komposisi motor eksisting dan kebutuhan per wilayah.</p></div></div>  
+<section class="overview">  
+ <div class="panel"><div class="panel-title">🏁 Motor eksisting per daerah</div><div id="regionBars"></div></div>  
+ <div class="panel"><div class="panel-title">📊 Status kebutuhan</div><div class="donut-wrap"><div class="donut"><div class="donut-center"><strong id="donutTotal">37</strong><small>KELOMPOK</small></div></div><div class="donut-legend"><div>🟢 Sudah mendapat<b id="legendA">20</b></div><div>🟠 Belum mendapat<b id="legendP">17</b></div></div></div><p style="font-size:10px;color:var(--muted)">Catatan: Fauziah berbagi motor dengan Kiki; Yeyen berbagi dengan Vera 2.</p></div>  
+</section>  
+<div class="section-head"><div><h2>Rincian Data</h2><p>Ketiga tabel menggunakan sumber data yang saling terhubung.</p></div></div>  
+<div class="tabs"><button class="tab active" data-tab="motor" onclick="showTab('motor')">🏍 Motor Eksisting</button><button class="tab" data-tab="sdm" onclick="showTab('sdm')">👥 Kebutuhan SDM</button><button class="tab" data-tab="sewa" onclick="showTab('sewa')">🧾 Kebutuhan Sewa</button></div>  
+<div class="table-panel"><div class="table-toolbar"><div><strong id="tableTitle">Daftar Motor Eksisting</strong><small id="tableDesc">20 unit • data kendaraan dan penanggung jawab</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">  
+ <input class="search" id="search" placeholder="⌕ Cari nama, plat, daerah..." oninput="renderTable()">  
+ <button id="addRowBtn" class="btn btn-teal" onclick="addRow()" hidden>  
+  ＋ Tambah Data  
+ </button>  
+</div></div><div class="table-scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></div>  
+<div id="printTables" aria-hidden="true"></div>  
+<div class="section-head"><div><h2>Catatan Operasional</h2><p>Informasi khusus yang perlu diperhatikan dalam perencanaan.</p></div></div><div class="notes" id="notes"></div>  
+<div class="rental-callout"><strong>💡 Catatan proyeksi sewa:</strong> <span id="rentalNote"></span> Angka kebutuhan sewa di atas belum memasukkan Rifan karena masih belajar.</div>  
+<div class="footer"><span>BAKSOS 2027 • Dashboard Kebutuhan Motor</span></div>  
+</div>  <script>  
+// DATA AWAL — tetap disimpan dalam format yang dipakai dashboard.  
+const initial = {  
+ existing: [  
+  ["D 5430 GU","Revo 110","Cimahi","Sarijadi","Adam"],  
+  ["Z 4438 MO","Revo Fit 110","Cimahi","Petra","Rifky"],  
+  ["D 2395 SAI","Beat Putih","Cimahi","Petra","Aditya"],  
+  ["D 4325 MP","Beat Pop Putih","Cimahi","Petra","Salsa"],  
+  ["D 6086 KT","Beat Hijau","Cimahi","Petra","Annisa"],  
+  ["D 4876 OJ","Beat Pop Hitam","Cimahi","Petra","Putri"],  
+  ["D 4315 UBY","Beat Pop Putih","Cimahi","Petra","Allia"],  
+  ["D 3671 UDE","X Ride Hitam","Cimahi","Murkid","Eko"],  
+  ["D 4710 ACV","Beat Hitam","Cimahi","Petra","Amelia"],  
+  ["D 4036 UEO","Beat Abu","Cimahi","Petra","Anggih"],  
+  ["D 2209 ZCF","Beat Biru","Bandung 2","Petra","Indah RP"],  
+  ["D 3219 MI","Beat Pop Putih","Bandung 2","SP","Ummi"],  
+  ["D 5451 ZCR","X Ride Hijau","Bandung 2","Surabaya","Abdul"],  
+  ["D 5482 ABI","Fino Burgundy","Bandung 2","SP","Sudiana"],  
+  ["D 5395 UDV","Mio S","Bandung 2","Petra","Vera"],  
+  ["D 2073 VEA","X Ride Hitam","Bandung 3","Surabaya","Kiki"],  
+  ["D 2984 UCQ","Revo Fit 110","Bandung 3","Petra","Hisyam"],  
+  ["D 2914 UCX","Fino Merah","Bandung 3","Surabaya","Tara"],  
+  ["D 3102 UEA","Mio M3","Bandung 3","Pendawa","Desita"],  
+  ["D 4796 ADV","Gear Merah","Bandung 3","Petra","Galih"]  
+ ],  
+ assigned: [  
+  ["Adam","Cimahi","D 5430 GU","Revo 110",""],["Rifky","Cimahi","Z 4438 MO","Revo Fit 110",""],  
+  ["Aditya","Cimahi","D 2395 SAI","Beat Putih",""],["Salsa","Cimahi","D 4325 MP","Beat Pop Putih",""],  
+  ["Annisa","Cimahi","D 6086 KT","Beat Hijau",""],["Putri","Cimahi","D 4876 OJ","Beat Pop Hitam",""],  
+  ["Allia","Cimahi","D 4315 UBY","Beat Pop Putih",""],["Eko","Cimahi","D 3671 UDE","X Ride Hitam",""],  
+  ["Amelia","Cimahi","D 4710 ACV","Beat Hitam",""],["Anggih","Cimahi","D 4036 UEO","Beat Abu",""],  
+  ["Indah RP","Bandung 2","D 2209 ZCF","Beat Biru",""],["Ummi","Bandung 2","D 3219 MI","Beat Pop Putih",""],  
+  ["Abdul","Bandung 2","D 5451 ZCR","X Ride Hijau",""],["Sudiana","Bandung 2","D 5482 ABI","Fino Burgundy",""],  
+  ["Vera","Bandung 2","D 5395 UDV","Mio S",""],["Kiki","Bandung 3","D 2073 VEA","X Ride Hitam","Fauziah"],  
+  ["Hisyam","Bandung 3","D 2984 UCQ","Revo Fit 110",""],["Tara","Bandung 3","D 2914 UCX","Fino Merah",""],  
+  ["Desita","Bandung 3","D 3102 UEA","Mio M3",""],["Galih","Bandung 3","D 4796 ADV","Gear Merah",""]  
+ ].map(x=>({nama:x[0],daerah:x[1],status:"Sudah Dapat",plat:x[2],motor:x[3],share:x[4]})),  
+ unassigned: [  
+  ["Andika","Cimahi",""],["Haikal","Cimahi",""],["Hana","Cimahi",""],["Dela","Cimahi",""],  
+  ["Rahmat","Bandung 3",""],["Rahma","Bandung 3",""],["Indah","Bandung 3",""],["Vera 2","Bandung 3","Yeyen"],  
+  ["Ranti","Bandung 2",""],["Nayla","Bandung 2",""],["Adi","Bandung 2",""],["Ali","Bandung 2",""],  
+  ["Annisa Dea","Bandung 2",""],["Nuri","Bandung 2",""],["Syifa","Bandung 2",""],["Nabila","Bandung 2",""],["Aradit","Bandung 2",""]  
+ ].map(x=>({nama:x[0],daerah:x[1],share:x[2]})),  
+ notes:["Rifan belum dikasih motor karena masih belajar.","Fauziah satu motor dengan Kiki.","Yeyen satu motor dengan Vera 2 karena masih belum lancar."],  
+};  
+  
+// KONFIGURASI FIREBASE — menggunakan project yang Anda kirim.  
+const ADMIN_UID = "d0N3QleuzjXDT5lo6Zg8GMyZdcg1";  
+const firebaseConfig = {  
+ apiKey:"AIzaSyDClPGOzwQes8w7InKDjRxYSNyyQWtjyHo",  
+ authDomain:"dashboard-kebutuhan-motor.firebaseapp.com",  
+ projectId:"dashboard-kebutuhan-motor",  
+ storageBucket:"dashboard-kebutuhan-motor.firebasestorage.app",  
+ messagingSenderId:"920973773990",  
+ appId:"1:920973773990:web:dd521bd0799401c28a7867"  
+};  
+  
+const regions=["Cimahi","Bandung 2","Bandung 3"];  
+let db=loadLocalData();  
+let editMode=false,activeTab="motor",auth=null,firestore=null,dataRef=null;  
+let cloudReady=false,cloudDocExists=null,hasLocalPending=false,saveTimer=null,isInitializing=false;  
+let unsubscribeData=null,appStarted=false;  
+  
+function clone(obj){return JSON.parse(JSON.stringify(obj))}  
+function loadLocalData(){  
+ try{  
+  const raw=localStorage.getItem("baksosMotor2027");  
+  if(!raw)return clone(initial);  
+  const x=JSON.parse(raw);  
+  return {  
+   existing:Array.isArray(x.existing)?x.existing:clone(initial.existing),  
+   assigned:Array.isArray(x.assigned)?x.assigned:clone(initial.assigned),  
+   unassigned:Array.isArray(x.unassigned)?x.unassigned:clone(initial.unassigned),  
+   notes:Array.isArray(x.notes)?x.notes:clone(initial.notes),  
+   rentalNote:typeof x.rentalNote==="string"?x.rentalNote:initial.rentalNote  
+  };  
+ }catch(e){return clone(initial)}  
+}  
+function saveLocal(){try{localStorage.setItem("baksosMotor2027",JSON.stringify(db))}catch(e){console.warn(e)}}  
+  
+// PENTING: Firestore tidak menerima array di dalam array.  
+// Fungsi ini mengubah setiap baris motor menjadi object.  
+function toFirestoreData(source){  
+ return {  
+  existing:(source.existing||[]).map(r=>({  
+   plat:String(r[0]??""),motor:String(r[1]??""),daerah:String(r[2]??""),  
+   posisi:String(r[3]??""),pj:String(r[4]??"")  
+  })),  
+  assigned:source.assigned||[],  
+  unassigned:source.unassigned||[],  
+  notes:source.notes||[],  
+  rentalNote:source.rentalNote||""  
+ };  
+}  
+// Saat dibaca, object Firestore dikembalikan menjadi array untuk tabel HTML.  
+function fromFirestoreData(data){  
+ return {  
+  existing:(data.existing||[]).map(r=>Array.isArray(r)?r:[  
+   r.plat||"",r.motor||"",r.daerah||"",r.posisi||"",r.pj||""  
+  ]),  
+  assigned:data.assigned||[],  
+  unassigned:data.unassigned||[],  
+  notes:data.notes||[],  
+  rentalNote:data.rentalNote||""  
+ };  
+}  
+function setCloudStatus(message,state=""){  
+ console.log("Firebase:", message);  
+}  
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}  
+function renderAll(){renderStats();renderTable();renderNotes()}  
+function scheduleCloudSave(){  
+ saveLocal();  
+ if(!auth||!auth.currentUser||!cloudReady||!editMode)return;  
+ hasLocalPending=true;  
+ setCloudStatus("Ada perubahan • menyimpan otomatis…");  
+ clearTimeout(saveTimer);  
+ saveTimer=setTimeout(async()=>{  
+  try{  
+   const cleanData=toFirestoreData(db);  
+   await dataRef.set({  
+    ...cleanData,  
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp(),  
+    updatedBy:auth.currentUser.uid  
+   });  
+   hasLocalPending=false;  
+   setCloudStatus("Tersimpan di cloud • perubahan tersinkronisasi","online");  
+  }catch(err){  
+   hasLocalPending=false;console.error("Gagal menyimpan:",err);  
+   setCloudStatus("Gagal menyimpan: "+(err.code||err.message),"error");  
+   alert("Perubahan belum tersimpan ke cloud.\n"+(err.code||"")+"\n"+(err.message||""));  
+  }  
+ },500);  
+}  
+async function ensureInitialDocument(){  
+ if(!auth||!auth.currentUser||auth.currentUser.uid!==ADMIN_UID||cloudDocExists!==false||isInitializing)return;  
+ isInitializing=true;  
+ try{  
+  // Periksa ulang dokumen sebelum membuatnya, agar tidak menimpa data yang sudah ada.  
+  const snap=await dataRef.get();  
+  if(snap.exists){  
+   cloudDocExists=true;cloudReady=true;  
+   db=fromFirestoreData(snap.data());saveLocal();renderAll();  
+   setCloudStatus("Data Firestore sudah tersedia","online");  
+   return;  
+  }  
+  const cleanData=toFirestoreData(db);  
+  await dataRef.set({  
+   ...cleanData,  
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp(),  
+   updatedBy:auth.currentUser.uid  
+  });  
+  cloudDocExists=true;cloudReady=true;hasLocalPending=false;  
+  setCloudStatus("Data awal berhasil dimasukkan ke Firestore","online");  
+  renderAll();  
+ }catch(err){  
+  console.error("DETAIL ERROR FIRESTORE:",err);  
+  setCloudStatus("Gagal membuat data awal: "+(err.code||err.message),"error");  
+  alert("Gagal membuat data awal.\n\nKode: "+(err.code||"-")+"\nDetail: "+(err.message||"-"));  
+ }finally{isInitializing=false}  
+}  
+function initFirebase(){  
+ try{  
+  firebase.initializeApp(firebaseConfig);  
+  auth=firebase.auth();firestore=firebase.firestore();  
+  dataRef=firestore.collection("dashboards").doc("baksosMotor2027");  
+  auth.onAuthStateChanged(user=>{  
+   const isAdmin=!!user&&user.uid===ADMIN_UID;  
+   editMode=isAdmin;  
+   const btn = document.getElementById('editBtn');  
+if (btn) {  
+  btn.className = 'btn btn-dark';  
+}  
+   btn.textContent=isAdmin?"↪ Keluar Admin":"🔐 Masuk Admin";  
+   document.getElementById("modeBanner").classList.toggle("show",isAdmin);  
+   if(user&&!isAdmin)setCloudStatus("Akun ini bukan admin dashboard. Hak edit ditolak.","error");  
+   else if(isAdmin)setCloudStatus("Admin aktif • memeriksa data cloud…","online");  
+   renderTable();  
+   if(isAdmin&&cloudDocExists===false)ensureInitialDocument();  
+  });  
+  unsubscribeData=dataRef.onSnapshot(snap=>{  
+   if(snap.exists){  
+    cloudDocExists=true;cloudReady=true;  
+    if(!hasLocalPending){  
+     db=fromFirestoreData(snap.data());  
+     saveLocal();renderAll();  
+    }  
+    setCloudStatus(hasLocalPending?"Menyinkronkan perubahan…":"Data cloud tersinkronisasi • pembaruan langsung aktif","online");  
+   }else{  
+    cloudDocExists=false;cloudReady=false;  
+    if(auth.currentUser&&auth.currentUser.uid===ADMIN_UID)ensureInitialDocument();  
+    else setCloudStatus("Database belum diinisialisasi. Admin perlu masuk sekali untuk memasukkan data awal.");  
+   }  
+  },err=>{  
+   console.error("Firestore listener:",err);  
+   setCloudStatus("Tidak dapat membaca Firestore: "+(err.code||err.message),"error");  
+  });  
+ }catch(err){  
+  console.error(err);setCloudStatus("Konfigurasi Firebase tidak valid: "+err.message,"error");  
+ }  
+}  
+function countBy(arr,key,r){return arr.filter(x=>x[key]===r).length}  
+function renderStats(){  
+ const total=db.existing.length,assigned=db.assigned.length,pending=db.unassigned.length;  
+ document.getElementById("sTotal").textContent=total;  
+ document.getElementById("sAssigned").textContent=assigned;  
+ document.getElementById("sPending").textContent=pending;  
+ document.getElementById("donutTotal").textContent=assigned+pending;  
+ document.getElementById("legendA").textContent=assigned;  
+ document.getElementById("legendP").textContent=pending;  
+ const pct=assigned/(assigned+pending||1)*100;  
+ document.querySelector(".donut").style.background=`conic-gradient(var(--teal) 0 ${pct}%,var(--orange) ${pct}% 100%)`;  
+ document.getElementById("regionBars").innerHTML=regions.map(r=>{  
+  const n=db.existing.filter(x=>x[2]===r).length;  
+  return `<div class="barrow"><span>${esc(r)}</span><div class="bartrack"><div class="barfill" style="width:${total?n/total*100:0}%"></div></div><b>${n} unit</b></div>`;  
+ }).join("");  
+ const colors={"Cimahi":["#e9f3ff","#3479c7","🏙️"],"Bandung 2":["#e4f6f0","#168c7e","🌿"],"Bandung 3":["#fff0e4","#c87935","🌄"]};  
+ document.getElementById("rentalVisual").innerHTML=regions.map(r=>{  
+  const rows=db.unassigned.filter(x=>x.daerah===r),c=colors[r];  
+  const names=rows.map(x=>esc(x.nama)+(x.share?" + "+esc(x.share):"")).join(" • ");  
+  return `<article class="rental-card"><h3>${c[2]} ${esc(r)}</h3><div class="rental-number">${rows.length} <small>unit motor</small></div><div class="rental-sub">${rows.length} kelompok kebutuhan sewa</div><div class="rental-meter"><span style="width:${pending?rows.length/pending*100:0}%;background:${c[1]}"></span></div><div class="rental-names">${names||"Tidak ada kebutuhan sewa"}</div></article>`;  
+ }).join("");  
+}  
+function showTab(t){  
+ activeTab=t;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));  
+ document.getElementById("search").value="";renderTable();  
+}  
+function cell(value,kind,idx,field){  
+ if(!editMode)return `<span>${esc(value??"")}</span>`;  
+ return `<input class="editfield" value="${esc(value??"")}" onchange="updateField('${kind}',${idx},'${field}',this.value)">`;  
+}  
+function renderTable(){  
+ const q=document.getElementById("search").value.toLowerCase();let h="",b="";  
+  
+const addBtn=document.getElementById("addRowBtn");  
+if(addBtn){  
+ addBtn.hidden=!editMode;  
+ addBtn.textContent=  
+  activeTab==="motor" ? "＋ Tambah Motor" :  
+  activeTab==="sdm" ? "＋ Tambah SDM" :  
+  "＋ Tambah Kebutuhan Sewa";  
+}  
+ if(activeTab==="motor"){  
+  document.getElementById("tableTitle").textContent="Daftar Motor Eksisting";  
+  document.getElementById("tableDesc").textContent=db.existing.length+" unit • data kendaraan dan penanggung jawab";  
+  h="<tr><th>No.</th><th>Nomor Plat</th><th>Merek / Tipe</th><th>Pemilik</th><th>Posisi</th><th>PJ Baksos</th></tr>";  
+  b=db.existing.map((r,i)=>({r,i})).filter(o=>o.r.join(" ").toLowerCase().includes(q)).map(({r,i})=>`<tr><td>${i+1}</td><td class="plate">${cell(r[0],"existing",i,0)}</td><td>${cell(r[1],"existing",i,1)}</td><td>${cell(r[2],"existing",i,2)}</td><td>${cell(r[3],"existing",i,3)}</td><td>${cell(r[4],"existing",i,4)}</td></tr>`).join("");  
+ }else if(activeTab==="sdm"){  
+  document.getElementById("tableTitle").textContent="Kebutuhan Motor Berdasarkan SDM";  
+  document.getElementById("tableDesc").textContent="SDM penerima motor dan SDM yang belum mendapat motor";  
+  h="<tr><th>No.</th><th>Nama SDM</th><th>Asal Daerah</th><th>Status Motor</th><th>Nomor Plat</th><th>Merek / Tipe</th><th>Keterangan</th></tr>";  
+  const rows=[...db.assigned.map((x,i)=>({...x,_kind:"assigned",_i:i})),...db.unassigned.map((x,i)=>({...x,status:"Belum Dapat",plat:"—",motor:"—",_kind:"unassigned",_i:i}))];  
+  b=rows.filter(x=>[x.nama,x.daerah,x.status,x.plat,x.motor,x.share].join(" ").toLowerCase().includes(q)).map((x,j)=>`<tr><td>${j+1}</td><td>${cell(x.nama,x._kind,x._i,"nama")}</td><td>${cell(x.daerah,x._kind,x._i,"daerah")}</td><td><span class="pill ${x.status==="Belum Dapat"?"orange":""}">${esc(x.status)}</span></td><td class="plate">${esc(x.plat)}</td><td>${esc(x.motor)}</td><td>${x.share?`<span class="share-note">Berbagi dengan ${esc(x.share)}</span>`:"—"}</td></tr>`).join("");  
+ }else{  
+  document.getElementById("tableTitle").textContent="Kebutuhan Sewa Motor";  
+  document.getElementById("tableDesc").textContent=db.unassigned.length+" kelompok SDM belum mendapat motor";  
+  h="<tr><th>No.</th><th>Nama SDM</th><th>Asal Daerah</th><th>Keterangan</th><th>Status</th></tr>";  
+  b=db.unassigned.map((x,i)=>({x,i})).filter(o=>(o.x.nama+" "+o.x.daerah+" "+o.x.share).toLowerCase().includes(q)).map(({x,i})=>`<tr><td>${i+1}</td><td>${cell(x.nama,"unassigned",i,"nama")}${x.share?`<div class="share-note">Satu motor dengan ${cell(x.share,"unassigned",i,"share")}</div>`:""}</td><td>${cell(x.daerah,"unassigned",i,"daerah")}</td><td>${x.share?"Berbagi kendaraan":"Memerlukan kendaraan"}</td><td><span class="pill orange">Belum Dapat</span></td></tr>`).join("");  
+ }  
+ document.getElementById("thead").innerHTML=h;  
+ document.getElementById("tbody").innerHTML=b||'<tr><td colspan="8" class="empty">Tidak ada data yang cocok.</td></tr>';  
+}  
+  
+function askRequired(label){  
+ let value=prompt(label);  
+ if(value===null)return null;  
+ value=value.trim();  
+ if(!value){  
+  alert("Kolom ini wajib diisi.");  
+  return askRequired(label);  
+ }  
+ return value;  
+}  
+  
+function askRegion(){  
+ const value=askRequired(  
+  "Pilih daerah:\n1. Cimahi\n2. Bandung 2\n3. Bandung 3"  
+ );  
+ if(value===null)return null;  
+  
+ const map={"1":"Cimahi","2":"Bandung 2","3":"Bandung 3"};  
+ const result=map[value]||value;  
+  
+ if(!regions.includes(result)){  
+  alert("Daerah tidak valid.");  
+  return askRegion();  
+ }  
+ return result;  
+}  
+  
+function askShare(){  
+ const shared=confirm(  
+  "Apakah motor digunakan bersama dengan orang lain?\n\nOK = Ya\nCancel = Tidak"  
+ );  
+ if(!shared)return "";  
+  
+ return askRequired("Masukkan nama orang yang berbagi motor:");  
+}  
+  
+function addRow(){  
+ if(!editMode){  
+  alert("Silakan masuk sebagai Admin terlebih dahulu.");  
+  return;  
+ }  
+  
+ // 1. TAMBAH MOTOR EKSISTING  
+ if(activeTab==="motor"){  
+  const plat=askRequired("Masukkan nomor plat motor:");  
+  if(plat===null)return;  
+  
+  const motor=askRequired("Masukkan merek / tipe motor:");  
+  if(motor===null)return;  
+  
+  const daerah=askRegion();  
+  if(daerah===null)return;  
+  
+  const posisi=askRequired("Masukkan posisi / pemilik motor:");  
+  if(posisi===null)return;  
+  
+  const pj=askRequired("Masukkan PJ Baksos:");  
+  if(pj===null)return;  
+  
+  if(db.existing.some(x=>x[0].toLowerCase()===plat.toLowerCase())){  
+   alert("Nomor plat tersebut sudah terdaftar.");  
+   return;  
+  }  
+  
+ // Tentukan alokasi sebelum menyimpan data.  
+let share="";  
+const allocated=confirm(  
+ "Apakah motor ini langsung dialokasikan kepada PJ tersebut?"  
+);  
+  
+if(allocated){  
+ share=askShare();  
+ if(share===null)return;  
+}  
+  
+db.existing.push([plat,motor,daerah,posisi,pj]);  
+  
+if(allocated){  
+   const share=askShare();  
+   if(share===null)return;  
+  
+   db.assigned.push({  
+    nama:pj,  
+    daerah:daerah,  
+    status:"Sudah Dapat",  
+    plat:plat,  
+    motor:motor,  
+    share:share  
+   });  
+  }  
+ }  
+  
+ // 2. TAMBAH KEBUTUHAN SDM  
+ else if(activeTab==="sdm"){  
+  const nama=askRequired("Masukkan nama SDM:");  
+  if(nama===null)return;  
+  
+  const daerah=askRegion();  
+  if(daerah===null)return;  
+  
+  const status=prompt(  
+   "Pilih status motor:\n\n1 = Sudah Dapat Motor\n2 = Belum Dapat Motor",  
+   "2"  
+  );  
+  
+  if(status===null)return;  
+  
+  if(status!=="1" && status!=="2"){  
+   alert("Pilihan tidak valid.");  
+   return;  
+  }  
+  
+  if(status==="2"){  
+   const share=askShare();  
+   if(share===null)return;  
+  
+   db.unassigned.push({  
+    nama:nama,  
+    daerah:daerah,  
+    share:share  
+   });  
+  }else{  
+   if(db.existing.length===0){  
+    alert("Belum ada motor dalam inventaris.");  
+    return;  
+   }  
+  
+   const daftar=db.existing.map((x,i)=>  
+    (i+1)+". "+x[0]+" - "+x[1]+" ("+x[2]+")"  
+   ).join("\n");  
+  
+   const pilihan=prompt(  
+    "Pilih nomor motor yang digunakan:\n\n"+daftar  
+   );  
+  
+   if(pilihan===null)return;  
+  
+   const index=Number(pilihan)-1;  
+  
+   if(!Number.isInteger(index) ||  
+      index<0 || index>=db.existing.length){  
+    alert("Nomor motor tidak valid.");  
+    return;  
+   }  
+  
+   const motor=db.existing[index];  
+   const share=askShare();  
+   if(share===null)return;  
+  
+   db.assigned.push({  
+    nama:nama,  
+    daerah:daerah,  
+    status:"Sudah Dapat",  
+    plat:motor[0],  
+    motor:motor[1],  
+    share:share  
+   });  
+  
+   // Isi PJ motor jika masih kosong.  
+   if(!motor[4])motor[4]=nama;  
+  }  
+ }  
+  
+ // 3. TAMBAH KEBUTUHAN SEWA  
+ else if(activeTab==="sewa"){  
+  const nama=askRequired("Masukkan nama SDM:");  
+  if(nama===null)return;  
+  
+  const daerah=askRegion();  
+  if(daerah===null)return;  
+  
+  const share=askShare();  
+  if(share===null)return;  
+  
+  db.unassigned.push({  
+   nama:nama,  
+   daerah:daerah,  
+   share:share  
+  });  
+ }  
+  
+ scheduleCloudSave();  
+ renderAll();  
+  
+ alert("Data berhasil ditambahkan dan akan disinkronisasi ke cloud.");  
+}  
+  
+  
+function updateField(kind,i,field,val){  
+ if(kind==="existing"){  
+  const row=db.existing[i];  
+  const oldPlat=row[0];  
+  
+  row[Number(field)]=val;  
+  
+  const linked=db.assigned.find(x=>x.plat===oldPlat);  
+  
+  if(linked){  
+   if(Number(field)===0)linked.plat=val;  
+   if(Number(field)===1)linked.motor=val;  
+   if(Number(field)===2)linked.daerah=val;  
+   if(Number(field)===4)linked.nama=val;  
+  }  
+  
+ }else if(kind==="assigned"){  
+  const item=db.assigned[i];  
+  const oldPlat=item.plat;  
+  
+  item[field]=val;  
+  
+  const ex=db.existing.find(x=>x[0]===oldPlat);  
+  
+  if(ex){  
+   if(field==="nama")ex[4]=val;  
+   if(field==="daerah")ex[2]=val;  
+   if(field==="plat")ex[0]=val;  
+   if(field==="motor")ex[1]=val;  
+  }  
+  
+ }else if(kind==="unassigned"){  
+  db.unassigned[i][field]=val;  
+ }  
+  
+ scheduleCloudSave();  
+ renderStats();  
+ renderTable();  
+}  
+  
+async function toggleEdit(){  
+ if(!auth){alert("Firebase belum dikonfigurasi.");return}  
+ if(auth.currentUser){  
+  if(auth.currentUser.uid!==ADMIN_UID){alert("Akun ini tidak memiliki hak admin.");await auth.signOut();return}  
+  try{await auth.signOut();setCloudStatus("Anda telah keluar dari akun admin. Data tetap dapat dilihat publik.","online")}  
+  catch(err){alert("Gagal keluar: "+err.message)}  
+  return;  
+ }  
+ const email=prompt("Masukkan email akun admin Firebase:");if(!email)return;  
+ const password=prompt("Masukkan password akun admin:");if(!password)return;  
+ try{await auth.signInWithEmailAndPassword(email.trim(),password)}  
+ catch(err){alert("Login admin gagal: "+(err.code||err.message))}  
+}  
+function renderNotes(){  
+ document.getElementById("notes").innerHTML=db.notes.map((n,i)=>`<div class="note"><b>✦ Catatan ${i+1}</b>${esc(n)}</div>`).join("");  
+ document.getElementById("rentalNote").textContent=db.rentalNote;  
+}  
+function renderPrintTables(){  
+ const wrap=document.getElementById("printTables");  
+ const table=(title,headers,rows)=>`<section class="print-table-section"><h3>${title}</h3><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${esc(x??"—")}</td>`).join("")}</tr>`).join("")}</tbody></table></section>`;  
+ const motor=db.existing.map((r,i)=>[i+1,...r]);  
+ const sdm=[...db.assigned.map(x=>[x.nama,x.daerah,"Sudah Dapat",x.plat,x.motor,x.share?`Berbagi dengan ${x.share}`:"—"]),...db.unassigned.map(x=>[x.nama,x.daerah,"Belum Dapat","—","—",x.share?`Berbagi dengan ${x.share}`:"Memerlukan kendaraan"])].map((r,i)=>[i+1,...r]);  
+ const sewa=db.unassigned.map((x,i)=>[i+1,x.nama,x.daerah,x.share?`Satu motor dengan ${x.share}`:"Memerlukan kendaraan","Belum Dapat"]);  
+ wrap.innerHTML=table("1. Motor Eksisting",["No.","Nomor Plat","Merek / Tipe","Pemilik","Posisi","PJ Baksos"],motor)+table("2. Kebutuhan SDM",["No.","Nama SDM","Asal Daerah","Status Motor","Nomor Plat","Merek / Tipe","Keterangan"],sdm)+table("3. Kebutuhan Sewa",["No.","Nama SDM","Asal Daerah","Keterangan","Status"],sewa);  
+}  
+window.addEventListener("beforeprint",renderPrintTables);  
+function exportExcel(){  
+ if(typeof XLSX==="undefined"){alert("Pustaka Excel belum termuat. Periksa koneksi internet.");return}  
+ const wb=XLSX.utils.book_new();  
+ const add=(name,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),name);  
+ add("Motor Eksisting",[["Nomor Plat","Merek/Tipe","Pemilik","Posisi","PJ Baksos"],...db.existing]);  
+ add("Kebutuhan SDM",[["Nama SDM","Asal Daerah","Status Motor","Nomor Plat","Merek/Tipe","Keterangan"],...db.assigned.map(x=>[x.nama,x.daerah,"Sudah Dapat",x.plat,x.motor,x.share?"Berbagi dengan "+x.share:""]),...db.unassigned.map(x=>[x.nama,x.daerah,"Belum Dapat","","",x.share?"Berbagi dengan "+x.share:""])]);  
+ add("Kebutuhan Sewa",[["Nama SDM","Asal Daerah","Keterangan"],...db.unassigned.map(x=>[x.nama,x.daerah,x.share?"Berbagi dengan "+x.share:"Memerlukan kendaraan"])]);  
+ add("Catatan",[["Catatan"],...db.notes.map(x=>[x]),[db.rentalNote]]);  
+ XLSX.writeFile(wb,"Kebutuhan_Motor_Baksos_2027.xlsx");  
+}  
+function exportPDF(){renderPrintTables();window.print()}  
+renderAll();  
+initFirebase();  
+</script>  </body>  
 </html>
