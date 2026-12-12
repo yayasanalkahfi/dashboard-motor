@@ -46,7 +46,12 @@
 </section>
 <div class="section-head"><div><h2>Rincian Data</h2><p>Ketiga tabel menggunakan sumber data yang saling terhubung.</p></div></div>
 <div class="tabs"><button class="tab active" data-tab="motor" onclick="showTab('motor')">🏍 Motor Eksisting</button><button class="tab" data-tab="sdm" onclick="showTab('sdm')">👥 Kebutuhan SDM</button><button class="tab" data-tab="sewa" onclick="showTab('sewa')">🧾 Kebutuhan Sewa</button></div>
-<div class="table-panel"><div class="table-toolbar"><div><strong id="tableTitle">Daftar Motor Eksisting</strong><small id="tableDesc">20 unit • data kendaraan dan penanggung jawab</small></div><input class="search" id="search" placeholder="⌕ Cari nama, plat, daerah..." oninput="renderTable()"></div><div class="table-scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></div>
+<div class="table-panel"><div class="table-toolbar"><div><strong id="tableTitle">Daftar Motor Eksisting</strong><small id="tableDesc">20 unit • data kendaraan dan penanggung jawab</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+ <input class="search" id="search" placeholder="⌕ Cari nama, plat, daerah..." oninput="renderTable()">
+ <button id="addRowBtn" class="btn btn-teal" onclick="addRow()" hidden>
+  ＋ Tambah Data
+ </button>
+</div></div><div class="table-scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></div>
 <div id="printTables" aria-hidden="true"></div>
 <div class="section-head"><div><h2>Catatan Operasional</h2><p>Informasi khusus yang perlu diperhatikan dalam perencanaan.</p></div></div><div class="notes" id="notes"></div>
 <div class="rental-callout"><strong>💡 Catatan proyeksi sewa:</strong> <span id="rentalNote"></span> Angka kebutuhan sewa di atas belum memasukkan Rifan karena masih belajar.</div>
@@ -286,6 +291,15 @@ function cell(value,kind,idx,field){
 }
 function renderTable(){
  const q=document.getElementById("search").value.toLowerCase();let h="",b="";
+
+const addBtn=document.getElementById("addRowBtn");
+if(addBtn){
+ addBtn.hidden=!editMode;
+ addBtn.textContent=
+  activeTab==="motor" ? "＋ Tambah Motor" :
+  activeTab==="sdm" ? "＋ Tambah SDM" :
+  "＋ Tambah Kebutuhan Sewa";
+}
  if(activeTab==="motor"){
   document.getElementById("tableTitle").textContent="Daftar Motor Eksisting";
   document.getElementById("tableDesc").textContent=db.existing.length+" unit • data kendaraan dan penanggung jawab";
@@ -306,28 +320,235 @@ function renderTable(){
  document.getElementById("thead").innerHTML=h;
  document.getElementById("tbody").innerHTML=b||'<tr><td colspan="8" class="empty">Tidak ada data yang cocok.</td></tr>';
 }
+
+function askRequired(label){
+ let value=prompt(label);
+ if(value===null)return null;
+ value=value.trim();
+ if(!value){
+  alert("Kolom ini wajib diisi.");
+  return askRequired(label);
+ }
+ return value;
+}
+
+function askRegion(){
+ const value=askRequired(
+  "Pilih daerah:\n1. Cimahi\n2. Bandung 2\n3. Bandung 3"
+ );
+ if(value===null)return null;
+
+ const map={"1":"Cimahi","2":"Bandung 2","3":"Bandung 3"};
+ const result=map[value]||value;
+
+ if(!regions.includes(result)){
+  alert("Daerah tidak valid.");
+  return askRegion();
+ }
+ return result;
+}
+
+function askShare(){
+ const shared=confirm(
+  "Apakah motor digunakan bersama dengan orang lain?\n\nOK = Ya\nCancel = Tidak"
+ );
+ if(!shared)return "";
+
+ return askRequired("Masukkan nama orang yang berbagi motor:");
+}
+
+function addRow(){
+ if(!editMode){
+  alert("Silakan masuk sebagai Admin terlebih dahulu.");
+  return;
+ }
+
+ // 1. TAMBAH MOTOR EKSISTING
+ if(activeTab==="motor"){
+  const plat=askRequired("Masukkan nomor plat motor:");
+  if(plat===null)return;
+
+  const motor=askRequired("Masukkan merek / tipe motor:");
+  if(motor===null)return;
+
+  const daerah=askRegion();
+  if(daerah===null)return;
+
+  const posisi=askRequired("Masukkan posisi / pemilik motor:");
+  if(posisi===null)return;
+
+  const pj=askRequired("Masukkan PJ Baksos:");
+  if(pj===null)return;
+
+  if(db.existing.some(x=>x[0].toLowerCase()===plat.toLowerCase())){
+   alert("Nomor plat tersebut sudah terdaftar.");
+   return;
+  }
+
+ // Tentukan alokasi sebelum menyimpan data.
+let share="";
+const allocated=confirm(
+ "Apakah motor ini langsung dialokasikan kepada PJ tersebut?"
+);
+
+if(allocated){
+ share=askShare();
+ if(share===null)return;
+}
+
+db.existing.push([plat,motor,daerah,posisi,pj]);
+
+if(allocated){
+   const share=askShare();
+   if(share===null)return;
+
+   db.assigned.push({
+    nama:pj,
+    daerah:daerah,
+    status:"Sudah Dapat",
+    plat:plat,
+    motor:motor,
+    share:share
+   });
+  }
+ }
+
+ // 2. TAMBAH KEBUTUHAN SDM
+ else if(activeTab==="sdm"){
+  const nama=askRequired("Masukkan nama SDM:");
+  if(nama===null)return;
+
+  const daerah=askRegion();
+  if(daerah===null)return;
+
+  const status=prompt(
+   "Pilih status motor:\n\n1 = Sudah Dapat Motor\n2 = Belum Dapat Motor",
+   "2"
+  );
+
+  if(status===null)return;
+
+  if(status!=="1" && status!=="2"){
+   alert("Pilihan tidak valid.");
+   return;
+  }
+
+  if(status==="2"){
+   const share=askShare();
+   if(share===null)return;
+
+   db.unassigned.push({
+    nama:nama,
+    daerah:daerah,
+    share:share
+   });
+  }else{
+   if(db.existing.length===0){
+    alert("Belum ada motor dalam inventaris.");
+    return;
+   }
+
+   const daftar=db.existing.map((x,i)=>
+    (i+1)+". "+x[0]+" - "+x[1]+" ("+x[2]+")"
+   ).join("\n");
+
+   const pilihan=prompt(
+    "Pilih nomor motor yang digunakan:\n\n"+daftar
+   );
+
+   if(pilihan===null)return;
+
+   const index=Number(pilihan)-1;
+
+   if(!Number.isInteger(index) ||
+      index<0 || index>=db.existing.length){
+    alert("Nomor motor tidak valid.");
+    return;
+   }
+
+   const motor=db.existing[index];
+   const share=askShare();
+   if(share===null)return;
+
+   db.assigned.push({
+    nama:nama,
+    daerah:daerah,
+    status:"Sudah Dapat",
+    plat:motor[0],
+    motor:motor[1],
+    share:share
+   });
+
+   // Isi PJ motor jika masih kosong.
+   if(!motor[4])motor[4]=nama;
+  }
+ }
+
+ // 3. TAMBAH KEBUTUHAN SEWA
+ else if(activeTab==="sewa"){
+  const nama=askRequired("Masukkan nama SDM:");
+  if(nama===null)return;
+
+  const daerah=askRegion();
+  if(daerah===null)return;
+
+  const share=askShare();
+  if(share===null)return;
+
+  db.unassigned.push({
+   nama:nama,
+   daerah:daerah,
+   share:share
+  });
+ }
+
+ scheduleCloudSave();
+ renderAll();
+
+ alert("Data berhasil ditambahkan dan akan disinkronisasi ke cloud.");
+}
+
+
 function updateField(kind,i,field,val){
  if(kind==="existing"){
-  db.existing[i][Number(field)]=val;
-  const linked=db.assigned[i];
+  const row=db.existing[i];
+  const oldPlat=row[0];
+
+  row[Number(field)]=val;
+
+  const linked=db.assigned.find(x=>x.plat===oldPlat);
+
   if(linked){
    if(Number(field)===0)linked.plat=val;
    if(Number(field)===1)linked.motor=val;
    if(Number(field)===2)linked.daerah=val;
    if(Number(field)===4)linked.nama=val;
   }
+
  }else if(kind==="assigned"){
-  db.assigned[i][field]=val;
-  const ex=db.existing[i];
+  const item=db.assigned[i];
+  const oldPlat=item.plat;
+
+  item[field]=val;
+
+  const ex=db.existing.find(x=>x[0]===oldPlat);
+
   if(ex){
    if(field==="nama")ex[4]=val;
    if(field==="daerah")ex[2]=val;
    if(field==="plat")ex[0]=val;
    if(field==="motor")ex[1]=val;
   }
- }else if(kind==="unassigned")db.unassigned[i][field]=val;
- scheduleCloudSave();renderStats();renderTable();
+
+ }else if(kind==="unassigned"){
+  db.unassigned[i][field]=val;
+ }
+
+ scheduleCloudSave();
+ renderStats();
+ renderTable();
 }
+
 async function toggleEdit(){
  if(!auth){alert("Firebase belum dikonfigurasi.");return}
  if(auth.currentUser){
