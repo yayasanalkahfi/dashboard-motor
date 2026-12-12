@@ -55,7 +55,7 @@
  .footer{margin-top:10px;padding:8px 0;font-size:8pt}
 }
 </style></head><body><div class="shell">
-<header class="topbar"><div class="brand"><div class="brandmark">🏍</div><div><small>BAKSOS 2027 • OPERASIONAL</small><strong>Dashboard Kebutuhan Motor</strong></div></div>
+<header class="topbar"><div class="brand"><div class="brandmark">🏍</div><div><small>BAKSOS 2027 • OPERASIONAL</small><strong>Motor Allocation Dashboard</strong></div></div>
 <div class="actions"><button class="btn btn-soft" onclick="exportExcel()">▦ <span class="txt">Ekspor Excel</span></button><button class="btn btn-soft" onclick="exportPDF()">▤ <span class="txt">PDF</span></button><button class="btn btn-soft" onclick="window.print()">⎙ <span class="txt">Print</span></button><button id="editBtn" class="btn btn-dark" onclick="toggleEdit()">🔐 <span class="txt">Masuk Admin</span></button></div></header>
 <section class="hero"><div class="hero-copy"><div class="eyebrow">Perencanaan armada • 2027</div><h1>Kebutuhan Motor<br>untuk Baksos 2027</h1><p>Ringkasan pembagian motor eksisting, pemetaan kebutuhan SDM, dan estimasi unit yang perlu disewa untuk mendukung kelancaran kegiatan.</p><div class="hero-tag">✦ Data terhubung dalam satu dashboard</div></div><div class="hero-art">🛵</div></section>
 <div id="cloudStatus" class="cloud-status"><span class="cloud-dot"></span><span id="cloudStatusText">Menghubungkan ke penyimpanan cloud…</span></div>
@@ -75,20 +75,20 @@
 <div class="tabs"><button class="tab active" data-tab="motor" onclick="showTab('motor')">🏍 Motor Eksisting</button><button class="tab" data-tab="sdm" onclick="showTab('sdm')">👥 Kebutuhan SDM</button><button class="tab" data-tab="sewa" onclick="showTab('sewa')">🧾 Kebutuhan Sewa</button></div>
 <div class="table-panel"><div class="table-toolbar"><div><strong id="tableTitle">Daftar Motor Eksisting</strong><small id="tableDesc">20 unit • data kendaraan dan penanggung jawab</small></div><input class="search" id="search" placeholder="⌕ Cari nama, plat, daerah..." oninput="renderTable()"></div><div class="table-scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></div>
 <div id="printTables" aria-hidden="true"></div>
-<div class="section-head"><div><h2>Catatan Operasional</h2></div></div><div class="notes" id="notes"></div>
-<div class="rental-callout"><strong>💡 Catatan proyeksi sewa:</strong> <span id="rentalNote"></span> Angka kebutuhan sewa di atas belum memasukkan Rifan karena masih belajar.</div>
-<div class="footer"><span>BAKSOS 2027 • Dashboard Kebutuhan Motor</span></div></div>
+<div class="section-head"><div><h2>Catatan Operasional</h2><p>Informasi khusus yang perlu diperhatikan dalam perencanaan.</p></div></div><div class="notes" id="notes"></div>
+<div class="rental-callout"><strong>💡 Catatan proyeksi sewa:</strong> <span id="rentalNote"></span> Angka kebutuhan sewa di atas belum memasukkan Rifan karena pada sumber data disebutkan masih belajar.</div>
+<div class="footer"><span>BAKSOS 2027 • Dashboard Kebutuhan Motor</span><span>Data publik • Pengeditan hanya untuk admin • Sinkronisasi Firebase Firestore</span></div></div>
 <script>
 const initial = {"existing": [["D 5430 GU", "Revo 110", "Cimahi", "Sarijadi", "Adam"], ["Z 4438 MO", "Revo Fit 110", "Cimahi", "Petra", "Rifky"], ["D 2395 SAI", "Beat Putih", "Cimahi", "Petra", "Aditya"], ["D 4325 MP", "Beat Pop Putih", "Cimahi", "Petra", "Salsa"], ["D 6086 KT", "Beat Hijau", "Cimahi", "Petra", "Annisa"], ["D 4876 OJ", "Beat Pop Hitam", "Cimahi", "Petra", "Putri"], ["D 4315 UBY", "Beat Pop Putih", "Cimahi", "Petra", "Allia"], ["D 3671 UDE", "X Ride Hitam", "Cimahi", "Murkid", "Eko"], ["D 4710 ACV", "Beat Hitam", "Cimahi", "Petra", "Amelia"], ["D 4036 UEO", "Beat Abu", "Cimahi", "Petra", "Anggih"], ["D 2209 ZCF", "Beat Biru", "Bandung 2", "Petra", "Indah RP"], ["D 3219 MI", "Beat Pop Putih", "Bandung 2", "SP", "Ummi"], ["D 5451 ZCR", "X Ride Hijau", "Bandung 2", "Surabaya", "Abdul"], ["D 5482 ABI", "Fino Burgundy", "Bandung 2", "SP", "Sudiana"], ["D 5395 UDV", "Mio S", "Bandung 2", "Petra", "Vera"], ["D 2073 VEA", "X Ride Hitam", "Bandung 3", "Surabaya", "Kiki"], ["D 2984 UCQ", "Revo Fit 110", "Bandung 3", "Petra", "Hisyam"], ["D 2914 UCX", "Fino Merah", "Bandung 3", "Surabaya", "Tara"], ["D 3102 UEA", "Mio M3", "Bandung 3", "Pendawa", "Desita"], ["D 4796 ADV", "Gear Merah", "Bandung 3", "Petra", "Galih"]], "assigned": [{"nama": "Adam", "daerah": "Cimahi", "status": "Sudah Dapat", "plat": "D 5430 GU", "motor": "Revo 110", "share": ""}, {"nama": "Rifky", "daerah": "Cimahi", "status": "Sudah Dapat", "plat": "Z 4438 MO", "motor": "Revo Fit 110", "share": ""}, {"nama": "Aditya", "daerah": "Cimahi", "status": "Sudah Dapat", "plat": "D 2395 SAI", "motor": "Beat Putih", "share": ""}, {"nama": "Salsa", "daerah": "Cimahi", "status": "Sudah Dapat", "plat": "D 4325 MP", "motor": "Beat Pop Putih", "share": ""}, {"nama": "Annisa", "daerah": "Cimahi", "status": "Sudah Dapat", "plat": "D 6086 KT", "motor": "Beat Hijau", "share": ""}, {"nama": "Putri", "daerah": "Cimahi", "status": "Sudah Dapat", "plat": "D 4876 OJ", "motor": "Beat Pop Hitam", "share": ""}, {"nama": "Allia", "daerah": "Cimahi", "status": "Sudah Dapat", "plat": "D 4315 UBY", "motor": "Beat Pop Putih", "share": ""}, {"nama": "Eko", "daerah": "Cimahi", "status": "Sudah Dapat", "plat": "D 3671 UDE", "motor": "X Ride Hitam", "share": ""}, {"nama": "Amelia", "daerah": "Cimahi", "status": "Sudah Dapat", "plat": "D 4710 ACV", "motor": "Beat Hitam", "share": ""}, {"nama": "Anggih", "daerah": "Cimahi", "status": "Sudah Dapat", "plat": "D 4036 UEO", "motor": "Beat Abu", "share": ""}, {"nama": "Indah RP", "daerah": "Bandung 2", "status": "Sudah Dapat", "plat": "D 2209 ZCF", "motor": "Beat Biru", "share": ""}, {"nama": "Ummi", "daerah": "Bandung 2", "status": "Sudah Dapat", "plat": "D 3219 MI", "motor": "Beat Pop Putih", "share": ""}, {"nama": "Abdul", "daerah": "Bandung 2", "status": "Sudah Dapat", "plat": "D 5451 ZCR", "motor": "X Ride Hijau", "share": ""}, {"nama": "Sudiana", "daerah": "Bandung 2", "status": "Sudah Dapat", "plat": "D 5482 ABI", "motor": "Fino Burgundy", "share": ""}, {"nama": "Vera", "daerah": "Bandung 2", "status": "Sudah Dapat", "plat": "D 5395 UDV", "motor": "Mio S", "share": ""}, {"nama": "Kiki", "daerah": "Bandung 3", "status": "Sudah Dapat", "plat": "D 2073 VEA", "motor": "X Ride Hitam", "share": "Fauziah"}, {"nama": "Hisyam", "daerah": "Bandung 3", "status": "Sudah Dapat", "plat": "D 2984 UCQ", "motor": "Revo Fit 110", "share": ""}, {"nama": "Tara", "daerah": "Bandung 3", "status": "Sudah Dapat", "plat": "D 2914 UCX", "motor": "Fino Merah", "share": ""}, {"nama": "Desita", "daerah": "Bandung 3", "status": "Sudah Dapat", "plat": "D 3102 UEA", "motor": "Mio M3", "share": ""}, {"nama": "Galih", "daerah": "Bandung 3", "status": "Sudah Dapat", "plat": "D 4796 ADV", "motor": "Gear Merah", "share": ""}], "unassigned": [{"nama": "Andika", "daerah": "Cimahi", "share": ""}, {"nama": "Haikal", "daerah": "Cimahi", "share": ""}, {"nama": "Hana", "daerah": "Cimahi", "share": ""}, {"nama": "Dela", "daerah": "Cimahi", "share": ""}, {"nama": "Rahmat", "daerah": "Bandung 3", "share": ""}, {"nama": "Rahma", "daerah": "Bandung 3", "share": ""}, {"nama": "Indah", "daerah": "Bandung 3", "share": ""}, {"nama": "Vera 2", "daerah": "Bandung 3", "share": "Yeyen"}, {"nama": "Ranti", "daerah": "Bandung 2", "share": ""}, {"nama": "Nayla", "daerah": "Bandung 2", "share": ""}, {"nama": "Adi", "daerah": "Bandung 2", "share": ""}, {"nama": "Ali", "daerah": "Bandung 2", "share": ""}, {"nama": "Annisa Dea", "daerah": "Bandung 2", "share": ""}, {"nama": "Nuri", "daerah": "Bandung 2", "share": ""}, {"nama": "Syifa", "daerah": "Bandung 2", "share": ""}, {"nama": "Nabila", "daerah": "Bandung 2", "share": ""}, {"nama": "Aradit", "daerah": "Bandung 2", "share": ""}], "notes": ["Rifan belum dikasih motor karena masih belajar.", "Fauziah satu motor dengan Kiki.", "Yeyen satu motor dengan Vera 2 karena masih belum lancar."], "rentalNote": "Jika Rifan diputuskan diberikan motor, kebutuhan sewa bertambah 1 unit."};
 // KONFIGURASI FIREBASE: ganti nilai placeholder di bawah dengan konfigurasi project Firebase Anda.
 const ADMIN_UID = "d0N3QleuzjXDT5lo6Zg8GMyZdcg1"; // UID akun admin dari Firebase Authentication
 const firebaseConfig = {
- apiKey: "AIzaSyDClPGOzwQes8w7InKDjRxYSNyyQWtjyHo",
-    authDomain: "dashboard-kebutuhan-motor.firebaseapp.com",
-    projectId: "dashboard-kebutuhan-motor",
-    storageBucket: "dashboard-kebutuhan-motor.firebasestorage.app",
-    messagingSenderId: "920973773990",
-    appId: "1:920973773990:web:dd521bd0799401c28a7867"
+  apiKey: "AIzaSyDClPGOzwQes8w7InKDjRxYSNyyQWtjyHo",
+  authDomain: "dashboard-kebutuhan-motor.firebaseapp.com",
+  projectId: "dashboard-kebutuhan-motor",
+  storageBucket: "dashboard-kebutuhan-motor.firebasestorage.app",
+  messagingSenderId: "920973773990",
+  appId: "1:920973773990:web:dd521bd0799401c28a7867"
 };
 
 let db=JSON.parse(localStorage.getItem('baksosMotor2027')||'null')||initial;
@@ -147,7 +147,7 @@ function initFirebase(){
    auth=firebase.auth(); firestore=firebase.firestore();
    dataRef=firestore.collection('dashboards').doc('baksosMotor2027');
    auth.onAuthStateChanged(user=>{
-     const isAdmin=!!user && ADMIN_UID!=='d0N3QleuzjXDT5lo6Zg8GMyZdcg1' && user.uid===ADMIN_UID;
+     const isAdmin=!!user && ADMIN_UID!=='GANTI_DENGAN_UID_ADMIN' && user.uid===ADMIN_UID;
      editMode=isAdmin;
      const btn=document.getElementById('editBtn');
      btn.className=isAdmin?'btn btn-teal':'btn btn-dark';
