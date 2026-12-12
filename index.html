@@ -112,7 +112,13 @@ function scheduleCloudSave(){
  clearTimeout(saveTimer);
  saveTimer=setTimeout(async()=>{
    try{
-     await dataRef.set({...db,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid});
+     const cleanData = JSON.parse(JSON.stringify(db));
+
+await dataRef.set({
+  ...cleanData,
+  updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  updatedBy: auth.currentUser.uid
+});
      hasLocalPending=false;
      setCloudStatus('Tersimpan di cloud • perubahan tersinkronisasi','online');
    }catch(err){
@@ -123,19 +129,92 @@ function scheduleCloudSave(){
    }
  },500);
 }
+
 async function ensureInitialDocument(){
- if(!auth || !auth.currentUser || auth.currentUser.uid!==ADMIN_UID || cloudDocExists!==false || isInitializing)return;
- isInitializing=true;
- try{
-   const snap=await dataRef.get();
-   if(snap.exists){cloudDocExists=true;return;}
-   await dataRef.set({...db,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid});
-   cloudDocExists=true;cloudReady=true;
-   setCloudStatus('Data awal berhasil dimasukkan ke Firestore','online');
- }catch(err){
-   console.error(err);setCloudStatus('Gagal membuat data awal: '+(err.code||err.message),'error');
- }finally{isInitializing=false;}
+  if(
+    !auth ||
+    !auth.currentUser ||
+    auth.currentUser.uid !== ADMIN_UID ||
+    cloudDocExists !== false ||
+    isInitializing
+  ) return;
+
+  isInitializing = true;
+
+  try {
+    // Periksa kembali apakah dokumen sudah tersedia
+    const snap = await dataRef.get();
+
+    if(snap.exists){
+      cloudDocExists = true;
+      cloudReady = true;
+      setCloudStatus(
+        'Data sudah tersedia di Firestore',
+        'online'
+      );
+      return;
+    }
+
+    // Bersihkan dan validasi data sebelum dikirim
+    const cleanData = JSON.parse(JSON.stringify(db));
+
+    if(
+      !Array.isArray(cleanData.existing) ||
+      !Array.isArray(cleanData.assigned) ||
+      !Array.isArray(cleanData.unassigned) ||
+      !Array.isArray(cleanData.notes)
+    ){
+      throw new Error(
+        'Struktur data awal tidak lengkap atau tidak valid.'
+      );
+    }
+
+    // Buat dokumen awal di Firestore
+    const payload = {
+      existing: cleanData.existing,
+      assigned: cleanData.assigned,
+      unassigned: cleanData.unassigned,
+      notes: cleanData.notes,
+      rentalNote: cleanData.rentalNote || '',
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: auth.currentUser.uid
+    };
+
+    await dataRef.set(payload);
+
+    cloudDocExists = true;
+    cloudReady = true;
+    hasLocalPending = false;
+
+    setCloudStatus(
+      'Data awal berhasil dimasukkan ke Firestore',
+      'online'
+    );
+
+    renderAll();
+
+  } catch(err) {
+    console.error('DETAIL ERROR FIRESTORE:', err);
+
+    setCloudStatus(
+      'Gagal membuat data awal: ' +
+      (err.code || 'error') +
+      ' — ' +
+      (err.message || 'Kesalahan tidak diketahui'),
+      'error'
+    );
+
+    alert(
+      'Gagal membuat data awal.\n\n' +
+      'Kode: ' + (err.code || '-') +
+      '\nDetail: ' + (err.message || '-')
+    );
+
+  } finally {
+    isInitializing = false;
+  }
 }
+
 function initFirebase(){
  try{
    if(!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('GANTI_')){
