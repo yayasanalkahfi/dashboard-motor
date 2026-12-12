@@ -160,9 +160,7 @@ function fromFirestoreData(data){
  };
 }
 function setCloudStatus(message,state=""){
- const el=document.getElementById("cloudStatus");
- el.className="cloud-status "+state;
- document.getElementById("cloudStatusText").textContent=message;
+ console.log("Firebase:", message);
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderAll(){renderStats();renderTable();renderNotes()}
