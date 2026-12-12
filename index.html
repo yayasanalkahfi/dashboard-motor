@@ -96,6 +96,48 @@ let editMode=false,activeTab='motor';
 let auth=null, firestore=null, dataRef=null, unsubscribeData=null;
 let cloudReady=false, cloudDocExists=null, hasLocalPending=false, saveTimer=null, isInitializing=false;
 const regions=['Cimahi','Bandung 2','Bandung 3'];
+
+// Mengubah data ke format yang didukung Firestore
+function toFirestoreData(source){
+  return {
+    existing: source.existing.map(r => ({
+      plat: r[0] ?? '',
+      motor: r[1] ?? '',
+      daerah: r[2] ?? '',
+      posisi: r[3] ?? '',
+      pj: r[4] ?? ''
+    })),
+
+    assigned: source.assigned,
+    unassigned: source.unassigned,
+    notes: source.notes,
+    rentalNote: source.rentalNote || ''
+  };
+}
+
+// Mengembalikan data Firestore ke format HTML
+function fromFirestoreData(data){
+  return {
+    existing: (data.existing || []).map(r => {
+      // Mendukung format lama maupun format baru
+      if(Array.isArray(r)) return r;
+
+      return [
+        r.plat || '',
+        r.motor || '',
+        r.daerah || '',
+        r.posisi || '',
+        r.pj || ''
+      ];
+    }),
+
+    assigned: data.assigned || [],
+    unassigned: data.unassigned || [],
+    notes: data.notes || [],
+    rentalNote: data.rentalNote || ''
+  };
+}
+
 function save(){localStorage.setItem('baksosMotor2027',JSON.stringify(db));}
 function setCloudStatus(message,state=''){
  const el=document.getElementById('cloudStatus');
@@ -113,6 +155,8 @@ function scheduleCloudSave(){
  saveTimer=setTimeout(async()=>{
    try{
      const cleanData = JSON.parse(JSON.stringify(db));
+
+const cleanData = toFirestoreData(db);
 
 await dataRef.set({
   ...cleanData,
@@ -156,7 +200,7 @@ async function ensureInitialDocument(){
     }
 
     // Bersihkan dan validasi data sebelum dikirim
-    const cleanData = JSON.parse(JSON.stringify(db));
+    const cleanData = toFirestoreData(db);
 
     if(
       !Array.isArray(cleanData.existing) ||
@@ -241,9 +285,12 @@ function initFirebase(){
      if(snap.exists){
        cloudReady=true;
        if(!hasLocalPending){
-         const cloudData=snap.data();
-         db={existing:cloudData.existing||[],assigned:cloudData.assigned||[],unassigned:cloudData.unassigned||[],notes:cloudData.notes||[],rentalNote:cloudData.rentalNote||''};
-         save();renderAll();
+         const cloudData = snap.data();
+
+db = fromFirestoreData(cloudData);
+
+save();
+renderAll();
        }
        setCloudStatus(hasLocalPending?'Menyinkronkan perubahan…':'Data cloud tersinkronisasi • pembaruan langsung aktif','online');
      }else{
